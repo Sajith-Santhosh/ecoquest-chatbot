@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { appConfig } from "@/config/app";
 import { StatPill } from "./StatPill";
 
-export function TutorHeader({ hearts, xp, streak, onReset }) {
+export function TutorHeader({ hearts, xp, streak, onReset, isChatbotMode }) {
   return (
     <header className="sticky top-0 z-30 border-b-4 border-emerald-600 bg-white/90 px-4 py-3 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
@@ -18,7 +18,9 @@ export function TutorHeader({ hearts, xp, streak, onReset }) {
           </motion.div>
           <div>
             <h1 className="text-2xl font-black tracking-tight text-emerald-700">{appConfig.name}</h1>
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{appConfig.tagline}</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {isChatbotMode ? "AI chatbot mode · backend connected" : appConfig.tagline}
+              </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

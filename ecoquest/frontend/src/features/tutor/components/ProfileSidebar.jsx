@@ -9,7 +9,8 @@ export function ProfileSidebar({
   score,
   difficulty,
   progress,
-  completedBadges
+  completedBadges,
+  topicState
 }) {
   return (
     <aside className="space-y-5">
@@ -26,9 +27,13 @@ export function ProfileSidebar({
             <h2 className="text-xl font-black">
               {selectedTopic ? `${selectedTopic.shortTitle} Tutor` : "Pick your module"}
             </h2>
-            <p className="mt-1 text-sm font-bold text-white/80">
-              {selectedTopic ? selectedTopic.prompt : "Guided renewable energy learning"}
-            </p>
+                <p className="mt-1 text-sm font-bold text-white/80">
+                  {selectedTopic
+                    ? topicState
+                      ? `Module ${(topicState.current_module_index ?? 0) + 1} · Lesson ${(topicState.current_lesson_index ?? 0) + 1}`
+                      : selectedTopic.prompt
+                    : "Guided renewable energy learning"}
+                </p>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-3xl border-2 border-slate-200 bg-slate-50 p-3 text-center">

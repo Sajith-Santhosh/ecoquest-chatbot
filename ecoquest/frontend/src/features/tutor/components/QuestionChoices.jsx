@@ -1,6 +1,9 @@
 import { motion } from "framer-motion";
 
 export function QuestionChoices({ question, onAnswer }) {
+  const choices = question.choices || question.options || [];
+  if (!choices.length) return null;
+
   return (
     <div className="border-t-4 border-slate-100 bg-white p-4">
       <div className="mb-3 flex items-center justify-between">
@@ -10,7 +13,7 @@ export function QuestionChoices({ question, onAnswer }) {
         </span>
       </div>
       <div className="grid gap-2">
-        {question.choices.map((choice, index) => (
+        {choices.map((choice, index) => (
           <motion.button
             key={choice}
             whileHover={{ x: 4 }}

@@ -12,7 +12,8 @@ export function ModulesSidebar({
   selectedTopic,
   questionIndex,
   onChooseTopic,
-  onNodeClick
+  onNodeClick,
+  isLoading
 }) {
   return (
     <aside className="space-y-5">
@@ -27,7 +28,7 @@ export function ModulesSidebar({
             <TopicCard
               key={topic.id}
               topic={topic}
-              onPick={onChooseTopic}
+              onPick={isLoading ? () => {} : onChooseTopic}
               active={selectedTopic?.id === topic.id}
             />
           ))}

@@ -6,6 +6,7 @@ import os
 from sqlalchemy.orm import Session
 from utils.llm import generate_question, evaluate_answer
 from utils.db import get_db, get_or_create_topic_state
+from utils.intent import classify_intent
 
 app = FastAPI(title="EcoQuest API")
 
@@ -35,6 +36,9 @@ class ProgressUpdateRequest(BaseModel):
     topic: str
     is_correct: bool
 
+class IntentRequest(BaseModel):
+    message: str
+
 # --- Helper Function ---
 def load_knowledge_base(topic: str):
     """Loads the specific JSON knowledge base based on the chosen topic."""
@@ -48,6 +52,10 @@ def load_knowledge_base(topic: str):
         raise HTTPException(status_code=500, detail=f"Failed to load knowledge base: {str(e)}")
 
 # --- Endpoints ---
+
+@app.post("/api/intent")
+def api_classify_intent(req: IntentRequest):
+    return classify_intent(req.message)
 
 @app.get("/api/state/{topic}")
 def get_current_state(topic: str, db: Session = Depends(get_db)):

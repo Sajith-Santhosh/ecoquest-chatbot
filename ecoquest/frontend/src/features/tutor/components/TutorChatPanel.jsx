@@ -20,7 +20,9 @@ export function TutorChatPanel({
   input,
   setInput,
   onSend,
-  onAnswer
+  onAnswer,
+  isLoading,
+  isChatbotMode
 }) {
   return (
     <main className="flex min-h-[760px] flex-col overflow-hidden rounded-[2.2rem] border-4 border-emerald-600 bg-white shadow-[0_12px_0_#047857] ring-4 ring-amber-100">
@@ -32,7 +34,9 @@ export function TutorChatPanel({
             </div>
             <div>
               <h2 className="font-black">{appConfig.tutorName} Tutor</h2>
-              <p className="text-xs font-bold text-white/80">guided questions hints and reflection</p>
+              <p className="text-xs font-bold text-white/80">
+                {isChatbotMode ? "LLM questions · live progress" : "guided questions hints and reflection"}
+              </p>
             </div>
           </div>
           <Home size={21} />
@@ -56,7 +60,12 @@ export function TutorChatPanel({
         </div>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50 p-4">
+      <div className="relative flex-1 space-y-4 overflow-y-auto bg-slate-50 p-4">
+        {isLoading && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-white/60">
+            <p className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-black text-white">Questy is thinking...</p>
+          </div>
+        )}
         <AnimatePresence>
           {messages.map((message, index) => (
             <MessageBubble
@@ -87,12 +96,13 @@ export function TutorChatPanel({
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && onSend()}
+            onKeyDown={(e) => e.key === "Enter" && !isLoading && onSend()}
             placeholder="Type your thinking not just the answer"
             className="min-w-0 flex-1 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold outline-none ring-amber-200 transition placeholder:text-slate-400 focus:border-amber-400 focus:ring-4"
           />
           <Button
             onClick={() => onSend()}
+            disabled={isLoading}
             className="rounded-2xl bg-emerald-600 px-5 font-black text-white shadow-[0_5px_0_#f59e0b] hover:bg-emerald-800 active:translate-y-1 active:shadow-none"
           >
             <Send size={17} />
