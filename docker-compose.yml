@@ -21,11 +21,23 @@ services:
   frontend:
     build:
       context: ./ecoquest/frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
     container_name: ecoquest-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  streamlit-frontend:
+    build:
+      context: ./ecoquest/streamlit-frontend
+    container_name: ecoquest-streamlit
     ports:
       - "8501:8501"
     volumes:
-      - "./ecoquest/frontend:/app"
+      - "./ecoquest/streamlit-frontend:/app"
     environment:
       - API_URL=http://backend:8000
       - CHAT_AI_API_KEY=${CHAT_AI_API_KEY}
