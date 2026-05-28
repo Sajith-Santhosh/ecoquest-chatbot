@@ -1,4 +1,4 @@
-# 🌱 EcoQuest: Your Interactive Renewable Energy Companion
+# 🌱 EcoQuest: Your Interactive Renewable Energy Companion - Team 1
 
 Welcome to EcoQuest! 🌍 This is a fun, interactive chatbot helper designed to teach you all about clean, renewable energy tracks (like Solar, Wind, Hydropower, and Geothermal) using quick quizzes and micro-lessons.
 
