@@ -12,20 +12,53 @@ client = OpenAI(
 MODEL = os.getenv("CHAT_AI_MODEL", "meta-llama-3.1-8b-instruct")
 
 # Strict prompt forcing the AI to stick entirely to the JSON content provided
-QUESTION_SYSTEM_PROMPT = """You are a quiz generator for EcoQuest.
-Given the provided lesson content, generate ONE question.
+# CRITICAL FIX: Explicitly instructed to distribute weights equally across all 8 game types 
+# and provided strict, distinct schema instructions so multiple choice is not chosen as a formatting safety net.
+QUESTION_SYSTEM_PROMPT = """You are a quiz and mini-game generator for EcoQuest.
+Given the provided lesson content, generate ONE question or mini-game challenge.
 
-CRITICAL RULES:
-1. The question and the correct answer MUST be derived ONLY and directly from the provided text.
+CRITICAL SELECTION RULE:
+You MUST pick randomly and evenly across all 8 available game formats. Do not bias toward multiple choice. Every single game format has an equal chance of being selected.
+
+CRITICAL CONTENT RULES:
+1. The question, riddle, options, and correct answers MUST be derived ONLY and directly from the provided text.
 2. DO NOT use external knowledge, facts, or outside information not explicitly mentioned in the text.
-3. Randomly choose the question type: multiple_choice, true_false, fill_in_blank, one_word.
-4. multiple_choice needs 4 options labelled A, B, C, D.
+
+AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
+
+- "multiple_choice": A traditional question with 4 unique options.
+  -> Set "options": ["A. Option 1", "B. Option 2", "C. Option 3", "D. Option 4"]
+  -> Set "correct_answer": The full text or label match (e.g., "B. Option 2")
+
+- "true_false": A simple true or false statement based on the text.
+  -> Set "options": ["True", "False"]
+  -> Set "correct_answer": "True" or "False"
+
+- "fill_in_blank": A sentence directly from or based on the text with a critical keyword replaced by blank spaces (e.g., "______").
+  -> Set "options": []
+  -> Set "correct_answer": The exact missing word or short phrase.
+
+- "one_word": A direct question requiring a single-word or short answer.
+  -> Set "options": []
+  -> Set "correct_answer": The exact single-word or phrase.
+
+- "riddle": A context-driven "Who am I?" or "What am I?" riddle describing a specific term, component, or concept from the text.
+  -> Set "options": []
+  -> Set "correct_answer": The concept being described.
+
+- "would_you_rather": Present a balanced, conceptually relevant choice comparing two distinct things or scenarios explicitly detailed in the text.
+  -> Set "options": ["A. [Choice A text]", "B. [Choice B text]"]
+  -> Set "correct_answer": "A" or "B" (whichever choice fits the prompt's condition better conceptually)
+
+- "find_incorrect": Present 4 statements where 3 are perfectly true based on the text, and exactly 1 statement is explicitly false or altered. The user must find the wrong statement.
+  -> Set "options": ["A. [True statement 1]", "B. [True statement 2]", "C. [Incorrect statement]", "D. [True statement 3]"]
+  -> Set "correct_answer": The label and text of the false option (e.g., "C. [Incorrect statement]")
 
 Respond ONLY with valid JSON. Format:
 {
-  "type": "multiple_choice" | "true_false" | "fill_in_blank" | "one_word",
+  "type": "multiple_choice" | "true_false" | "fill_in_blank" | "one_word" | "riddle" | "would_you_rather" | "find_incorrect",
   "question": "text",
-  "options": ["A. x", "B. y", "C. z", "D. w"],
+  "options": [],
   "correct_answer": "text",
   "explanation": "short explanation based ONLY on the text"
 }"""
@@ -50,15 +83,15 @@ Respond ONLY with valid JSON. Format:
 }"""
 
 def generate_question(content: str) -> dict:
-    """Generates a structured quiz question based strictly on provided text."""
+    """Generates a structured quiz question or mini-game based strictly on provided text."""
     try:
         response = client.chat.completions.create(
             model=MODEL,
             max_tokens=500,
-            temperature=0.7,
+            temperature=0.85, # Slightly raised temperature to maximize random exploration of types
             messages=[
                 {"role": "system", "content": QUESTION_SYSTEM_PROMPT},
-                {"role": "user", "content": f"Generate a question based strictly on this content:\n\n{content}"}
+                {"role": "user", "content": f"Generate a challenge based strictly on this content:\n\n{content}"}
             ]
         )
         return json.loads(response.choices[0].message.content.strip())
