@@ -1,4 +1,7 @@
 import os
+import re
+from difflib import SequenceMatcher
+from json.decoder import JSONDecodeError
 from openai import OpenAI
 from dotenv import load_dotenv
 import json
@@ -23,6 +26,8 @@ You MUST pick randomly and evenly across all 8 available game formats. Do not bi
 CRITICAL CONTENT RULES:
 1. The question, riddle, options, and correct answers MUST be derived ONLY and directly from the provided text.
 2. DO NOT use external knowledge, facts, or outside information not explicitly mentioned in the text.
+3. Avoid fill-in-the-blank prompts that simply blank a repeated phrase or the same keyword used in the sentence itself. For example, do not generate a blank like "______ of geothermal potential" where the answer is the repeated phrase from the text.
+4. If the lesson text contains a repeated topic phrase or obvious keyword, choose a different game type or rephrase the question so the missing answer is meaningful.
 
 AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
 
@@ -84,8 +89,37 @@ Respond ONLY with valid JSON. Format:
   "feedback": "text"
 }"""
 
+def _normalize_answer(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
+def _is_valid_question_payload(data: dict) -> bool:
+    if not isinstance(data, dict):
+        return False
+    if data.get("type") not in {
+        "multiple_choice",
+        "true_false",
+        "fill_in_blank",
+        "one_word",
+        "riddle",
+        "would_you_rather",
+        "find_incorrect",
+        "error",
+    }:
+        return False
+    if not isinstance(data.get("question"), str) or not data["question"].strip():
+        return False
+    if not isinstance(data.get("correct_answer"), str):
+        return False
+    if not isinstance(data.get("options"), list):
+        return False
+    if data["type"] == "multiple_choice" and len(data["options"]) < 3:
+        return False
+    return True
+
+
 def generate_question(content: str) -> dict:
-    """Generates a structured quiz question or mini-game based strictly on provided text."""
+    """Generates a structured quiz question or mini-game challenge based strictly on provided text."""
     try:
         response = client.chat.completions.create(
             model=MODEL,
@@ -96,7 +130,24 @@ def generate_question(content: str) -> dict:
                 {"role": "user", "content": f"Generate a challenge based strictly on this content:\n\n{content}"}
             ]
         )
-        return json.loads(response.choices[0].message.content.strip())
+        parsed = json.loads(response.choices[0].message.content.strip())
+        if not _is_valid_question_payload(parsed):
+            return {
+                "type": "error",
+                "question": "Sorry, I couldn't generate a valid quiz from this lesson. Please type retry to try again.",
+                "options": [],
+                "correct_answer": "",
+                "explanation": "The model returned invalid or incomplete quiz data."
+            }
+        return parsed
+    except (JSONDecodeError, ValueError):
+        return {
+            "type": "error",
+            "question": "Sorry, the quiz generator returned an unexpected response. Please type retry to try again.",
+            "options": [],
+            "correct_answer": "",
+            "explanation": "The model output could not be parsed into a valid quiz."
+        }
     except Exception:
         # Casual error state fallback to present on the frontend
         return {
@@ -106,6 +157,27 @@ def generate_question(content: str) -> dict:
             "correct_answer": "",
             "explanation": "Please give it a moment and try again in a little bit!"
         }
+
+
+def _fuzzy_matches(correct: str, user_answer: str) -> bool:
+    a = _normalize_answer(correct)
+    b = _normalize_answer(user_answer)
+    if not a or not b:
+        return False
+    if a == b or a in b or b in a:
+        return True
+    if a in {"true", "false"}:
+        if a == "true" and b in {"true", "t", "yes", "y", "correct", "right"}:
+            return True
+        if a == "false" and b in {"false", "f", "no", "n", "incorrect", "wrong"}:
+            return True
+    try:
+        if abs(float(a) - float(b)) < 0.05:
+            return True
+    except ValueError:
+        pass
+    return SequenceMatcher(None, a, b).ratio() >= 0.8
+
 
 def evaluate_answer(question: str, correct_answer: str, user_answer: str) -> dict:
     """Grades the user's answer with leniency using the LLM engine."""
@@ -121,8 +193,8 @@ def evaluate_answer(question: str, correct_answer: str, user_answer: str) -> dic
         )
         return json.loads(response.choices[0].message.content.strip())
     except Exception:
-        # Simple manual fallback checking if strings match when lowercase with explicit API error notice
+        # Robust manual fallback that tolerates minor phrasing differences and numeric answers
         return {
-            "is_correct": user_answer.lower().strip() == correct_answer.lower().strip(),
+            "is_correct": _fuzzy_matches(correct_answer, user_answer),
             "feedback": "Looks like our chatbot LLM API is taking a quick nap or dropped the connection. 💤"
         }

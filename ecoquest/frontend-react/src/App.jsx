@@ -22,6 +22,40 @@ const fetchAPI = async (endpoint, method = "GET", data = null) => {
   return res.json();
 };
 
+const apiPost = (endpoint, data) => fetchAPI(endpoint, "POST", data);
+
+const VALID_QUIZ_TYPES = new Set([
+  "multiple_choice",
+  "true_false",
+  "fill_in_blank",
+  "one_word",
+  "riddle",
+  "would_you_rather",
+  "find_incorrect",
+  "error",
+]);
+
+const isValidQuizData = (data) => {
+  return (
+    data &&
+    typeof data === "object" &&
+    typeof data.type === "string" &&
+    VALID_QUIZ_TYPES.has(data.type) &&
+    typeof data.question === "string" &&
+    typeof data.correct_answer === "string" &&
+    Array.isArray(data.options)
+  );
+};
+
+const extractShortenedFact = (content) => {
+  const sentences = content
+    .replace(/—/g, ".")
+    .split(".")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return sentences.length > 0 ? sentences.slice(0, 2).join(". ") + "." : "";
+};
+
 // ─── Playful helpers (from old app) ──────────────────────────────────────────
 const getPlayfulTransition = () => {
   const transitions = [
@@ -307,13 +341,15 @@ export default function App() {
 
   // Fire-and-forget log to backend
   const logMessage = (role, content, customTopic = active.topic) => {
-    fetchAPI("/api/log", "POST", {
+    apiPost("/api/log", {
       pid,
       session_id: active.id,
       topic: customTopic || null,
       role,
       content,
-    }).catch(() => {});
+    }).catch((error) => {
+      console.error("Chat log save failed:", error);
+    });
   };
 
   // Active session
@@ -459,7 +495,7 @@ export default function App() {
           return;
         }
 
-        const qData = await fetchAPI("/api/generate-question", "POST", {
+        const qData = await apiPost("/api/generate-question", {
           topic,
           module_index: moduleIndex,
           lesson_index: lessonIndex,
@@ -496,7 +532,7 @@ export default function App() {
           return;
         }
 
-        const qData = await fetchAPI("/api/generate-question", "POST", {
+        const qData = await apiPost("/api/generate-question", {
           topic,
           module_index: newModIdx,
           lesson_index: newLesIdx,
@@ -515,7 +551,7 @@ export default function App() {
       }
 
       // ── Determine intent ──────────────────────────────────────────────────
-      const intent = await fetchAPI("/api/intent", "POST", { user_text: userMessage });
+      const intent = await apiPost("/api/intent", { user_text: userMessage });
       const newTopic = intent.new_topic;
 
       if (intent.reply && intent.reply.includes("api isnt working")) {
@@ -549,7 +585,7 @@ export default function App() {
         const isReturning = !!savedProgress;
         const modTitle = courseRes.modules[modIdx]?.module_title || `Module ${modIdx + 1}`;
 
-        const qData = await fetchAPI("/api/generate-question", "POST", {
+        const qData = await apiPost("/api/generate-question", {
           topic: newTopic,
           module_index: modIdx,
           lesson_index: lesIdx,
@@ -619,7 +655,7 @@ export default function App() {
           correct_answer: currentQ.correct_answer,
           user_answer: userMessage,
         };
-        const evalRes = await fetchAPI("/api/evaluate-answer", "POST", payload);
+        const evalRes = await apiPost("/api/evaluate-answer", payload);
         const isCorrect = evalRes.is_correct || false;
         let feedbackBody = evalRes.feedback || "";
 
@@ -656,21 +692,22 @@ export default function App() {
             moduleTransitionText = `\n\n🎉🎉 **Congratulations — Module ${moduleIndex + 1} Complete!** You crushed it! 💪\n\nReady for the next chapter? Let's jump into **Module ${nextModIdx + 1}: ${nextModTitle}**!\n\n`;
           }
 
-          const rawContent =
-            modulesList[nextModIdx].submodules[nextLesIdx].content;
-          const sentences = rawContent
-            .replace("—", ".")
-            .split(".")
-            .map((s) => s.trim())
-            .filter((s) => s);
-          const shortenedFact =
-            sentences.length > 0 ? sentences.slice(0, 2).join(". ") + "." : "";
+          const currentLessonContent =
+            modulesList[moduleIndex]?.submodules[lessonIndex]?.content || "";
+          const shortenedFact = extractShortenedFact(currentLessonContent);
 
-          const nextQData = await fetchAPI("/api/generate-question", "POST", {
+          const nextQData = await apiPost("/api/generate-question", {
             topic,
             module_index: nextModIdx,
             lesson_index: nextLesIdx,
           });
+          if (!isValidQuizData(nextQData) || nextQData.type === "error") {
+            reply(
+              "Sorry, I couldn't generate the next question right now. Let's try again in a moment."
+            );
+            setIsLoading(false);
+            return;
+          }
           let nextQText = nextQData.question;
           if (nextQData.options && nextQData.options.length > 0)
             nextQText += "\n\n" + nextQData.options.join("\n");
@@ -876,7 +913,7 @@ export default function App() {
                   Your friendly AI tutor for renewable energy. Ditch the boring textbooks — let's learn in an interactive, gamified way! ⚡
                 </p>
                 <p className="empty-state-sub" style={{ marginBottom: "1.5rem" }}>
-                  Type a topic below to begin — Solar, Wind, Hydro, or Geothermal.
+                  Choose and type a topic below to begin.
                 </p>
                 <div className="topic-cards-row">
                   {[
@@ -892,12 +929,12 @@ export default function App() {
                     },
                     {
                       label: "Hydro",
-                      img: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80",
+                      img: "https://images.unsplash.com/photo-1606050309588-741702cceb9b?w=400&q=80",
                       accent: "#06b6d4",
                     },
                     {
                       label: "Geothermal",
-                      img: "https://images.unsplash.com/photo-1570733577524-3a047079e80d?w=400&q=80",
+                      img: "https://plus.unsplash.com/premium_photo-1661963749842-8c69a3f99987?w=400&q=80",
                       accent: "#ef4444",
                     },
                   ].map((item) => (
