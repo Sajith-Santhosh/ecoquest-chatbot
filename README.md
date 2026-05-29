@@ -18,8 +18,6 @@ pip install -r frontend/requirements.txt
 
 This ensures both the API and UI have everything they need before startup.
 
----
-
 ## 🛠️ Step 1: Choose Your Journey (How to Run the App)
 
 You have two options to start the app. **Option A (Docker) is highly recommended** because it sets up the entire playground automatically with a single command!
@@ -29,22 +27,24 @@ You have two options to start the app. **Option A (Docker) is highly recommended
 This way is best because you don't need to manually install Python or Node.js. Docker handles everything inside an isolated container box.
 
 1. **Open your terminal window.**
-2. **Move inside the correct project directory** where your files live:
+2. **Ensure you are in the root project directory** (the folder containing `compose.yml`):
 
 ```bash
-cd ecoquest
+# Verify you are in the root directory (ecoquest-chatbot)
 ```
 
-Wipe the slate clean and start the engine by copying and pasting this line:
+Wipe the slate clean and start the engine by copying and pasting these commands (PowerShell friendly):
 
-```bash
-docker-compose down --remove-orphans && docker-compose up --build -d
+```powershell
+docker compose down --remove-orphans; docker compose up --build -d
 ```
+
+*(Or if you are on standard Linux/macOS bash: `docker compose down --remove-orphans && docker compose up --build -d`)*
 
 Watch the live background setup to make sure everything boots smoothly:
 
 ```bash
-docker-compose logs -f
+docker compose logs -f
 ```
 
 (When the logs quiet down, your app is officially alive!)

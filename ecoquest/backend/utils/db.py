@@ -1,5 +1,6 @@
 import os
-from sqlalchemy import create_engine, Column, Integer, String
+from datetime import datetime
+from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///../data/ecoquest.db")
@@ -30,6 +31,21 @@ class TopicProgress(Base):
     
     # Stores failed items as a clean string: "2,5,7"
     failed_lessons = Column(String, default="")  
+
+class ChatLog(Base):
+    """
+    Logs every chat message for research purposes.
+    Each row is one message (user or assistant) linked to a participant ID and session.
+    """
+    __tablename__ = "chat_logs"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    pid = Column(String, nullable=True)         # Participant ID from ?pid= URL param
+    session_id = Column(String, nullable=False)  # Frontend UUID per chat session
+    topic = Column(String, nullable=True)        # Current energy topic (solar, wind, etc.)
+    role = Column(String, nullable=False)         # "user" or "assistant"
+    content = Column(Text, nullable=False)        # Message content
+    timestamp = Column(DateTime, default=datetime.utcnow)
 
 # Create the database table instantly if missing
 Base.metadata.create_all(bind=engine)

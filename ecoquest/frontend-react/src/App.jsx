@@ -115,17 +115,6 @@ function formatRelativeTime(ts) {
 }
 
 // ─── UI constants (from new app) ─────────────────────────────────────────────
-const LEARN_ACTIONS = [
-  { label: "Recap", command: "recap", icon: "history_edu" },
-  { label: "Hint", command: "hint", icon: "lightbulb" },
-  { label: "Retry", command: "retry", icon: "refresh" },
-];
-
-const CONTROL_ACTIONS = [
-  { label: "Reset Module", command: "reset module", icon: "restart_alt" },
-  { label: "Reset Track", command: "start from scratch", icon: "replay" },
-];
-
 const TOPIC_ICON_NAMES = {
   solar: "wb_sunny",
   wind: "air",
@@ -133,13 +122,6 @@ const TOPIC_ICON_NAMES = {
   hydropower: "water_drop",
   geothermal: "volcano",
 };
-
-const QUICK_START = [
-  { label: "Solar", command: "solar", icon: "wb_sunny" },
-  { label: "Wind", command: "wind", icon: "air" },
-  { label: "Hydropower", command: "hydropower", icon: "water_drop" },
-  { label: "Geothermal", command: "geothermal", icon: "volcano" },
-];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 function Icon({ name, size = 20, filled = false, className = "" }) {
@@ -294,6 +276,23 @@ export default function App() {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
+  // Read participant ID from URL once on mount
+  const [pid] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("pid") || null;
+  });
+
+  // Fire-and-forget log to backend
+  const logMessage = (role, content, customTopic = active.topic) => {
+    fetchAPI("/api/log", "POST", {
+      pid,
+      session_id: active.id,
+      topic: customTopic || null,
+      role,
+      content,
+    }).catch(() => {});
+  };
+
   // Active session
   const active = useMemo(
     () => sessions.find((s) => s.id === activeId) || sessions[0],
@@ -331,20 +330,7 @@ export default function App() {
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [inputText]);
 
-  // ── Sync progress from backend ──────────────────────────────────────────────
-  useEffect(() => {
-    if (topic && !awaitingResetChoice) {
-      fetchAPI(`/api/state/${topic}`)
-        .then((state) => {
-          patchActive({
-            moduleIndex: state.current_module_index ?? moduleIndex,
-            lessonIndex: state.current_lesson_index ?? lessonIndex,
-          });
-        })
-        .catch(console.error);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [topic, awaitingResetChoice]);
+
 
   // ── Session helpers ─────────────────────────────────────────────────────────
   const patchActive = (patch) => {
@@ -398,17 +384,21 @@ export default function App() {
     // Optimistically append user message
     patchActive({ chatHistory: newHistory });
 
-    const reply = (content, extra = {}) => {
+    // Immediately log the user message
+    logMessage("user", userMessage);
+
+    const reply = (content, extra = {}, customTopic = topic) => {
       patchActive({
         chatHistory: [...newHistory, { role: "assistant", content }],
         ...extra,
       });
+      logMessage("assistant", content, customTopic);
     };
 
     try {
       // ── Hard reset command ────────────────────────────────────────────────
       if (userMessageClean === "reset" && topic) {
-        await fetchAPI("/api/state/reset", "POST", { topic, mode: "total" });
+        patchActive({ moduleIndex: 0, lessonIndex: 0, currentQ: null });
         reply(
           `Progress for ${topic.charAt(0).toUpperCase() + topic.slice(1)} reset! Let's start fresh.`,
           { currentQ: null }
@@ -419,7 +409,11 @@ export default function App() {
 
       // ── Retry command ─────────────────────────────────────────────────────
       if (userMessageClean === "retry" && topic) {
-        const qData = await fetchAPI("/api/generate-question", "POST", { topic });
+        const qData = await fetchAPI("/api/generate-question", "POST", {
+          topic,
+          module_index: moduleIndex,
+          lesson_index: lessonIndex,
+        });
         let qText = qData.question;
         if (qData.type === "multiple_choice") qText += "\n\n" + qData.options.join("\n");
         else if (qData.type === "true_false") qText += "\n\n*(True or False?)*";
@@ -432,17 +426,20 @@ export default function App() {
 
       // ── Awaiting reset choice ─────────────────────────────────────────────
       if (awaitingResetChoice && topic) {
-        let res;
+        let resMessage = "";
+        let newModIdx = moduleIndex;
+        let newLesIdx = lessonIndex;
         if (userMessageClean.includes("1") || userMessageClean.includes("current")) {
-          res = await fetchAPI("/api/state/reset", "POST", { topic, mode: "module" });
-          patchActive({ awaitingResetChoice: false });
+          newLesIdx = 0;
+          resMessage = `Restarted Module ${moduleIndex + 1} from scratch! Let's conquer it this time.`;
         } else if (
           userMessageClean.includes("2") ||
           userMessageClean.includes("all over") ||
           userMessageClean.includes("scratch")
         ) {
-          res = await fetchAPI("/api/state/reset", "POST", { topic, mode: "total" });
-          patchActive({ awaitingResetChoice: false });
+          newModIdx = 0;
+          newLesIdx = 0;
+          resMessage = `Reset your entire ${topic.charAt(0).toUpperCase() + topic.slice(1)} track back to the very beginning!`;
         } else {
           reply(
             "Please select a valid option:\nType **1** to restart your current module.\nType **2** to start the entire course from the beginning."
@@ -451,11 +448,17 @@ export default function App() {
           return;
         }
 
-        const qData = await fetchAPI("/api/generate-question", "POST", { topic });
+        const qData = await fetchAPI("/api/generate-question", "POST", {
+          topic,
+          module_index: newModIdx,
+          lesson_index: newLesIdx,
+        });
         let qText = qData.question;
         if (qData.type === "multiple_choice") qText += "\n\n" + qData.options.join("\n");
         else if (qData.type === "true_false") qText += "\n\n*(True or False?)*";
-        reply(`🔄 ${res.message}\n\nHere is your challenge:\n\n${qText}`, {
+        reply(`🔄 ${resMessage}\n\nHere is your challenge:\n\n${qText}`, {
+          moduleIndex: newModIdx,
+          lessonIndex: newLesIdx,
           currentQ: qData,
           awaitingResetChoice: false,
         });
@@ -489,13 +492,16 @@ export default function App() {
 
       // ── Topic selection ───────────────────────────────────────────────────
       if (intent.is_topic_selection && newTopic) {
-        const stateRes = await fetchAPI(`/api/state/${newTopic}`);
         const courseRes = await fetchAPI(`/api/course/${newTopic}`);
-        const modIdx = stateRes.current_module_index || 0;
-        const lesIdx = stateRes.current_lesson_index || 0;
+        const modIdx = 0;
+        const lesIdx = 0;
         const modTitle = courseRes.modules[modIdx]?.title || `Module ${modIdx + 1}`;
 
-        const qData = await fetchAPI("/api/generate-question", "POST", { topic: newTopic });
+        const qData = await fetchAPI("/api/generate-question", "POST", {
+          topic: newTopic,
+          module_index: modIdx,
+          lesson_index: lesIdx,
+        });
         let qText = qData.question;
         if (qData.type === "multiple_choice") qText += "\n\n" + qData.options.join("\n");
         else if (qData.type === "true_false") qText += "\n\n*(True or False?)*";
@@ -514,6 +520,10 @@ export default function App() {
           chatHistory: [...newHistory, { role: "assistant", content: fullWelcome }],
           updatedAt: Date.now(),
         });
+        
+        // Log the assistant reply with the new topic context
+        logMessage("assistant", fullWelcome, newTopic);
+
         // Force title update manually after topic set
         setSessions((prev) =>
           prev.map((s) => {
@@ -533,9 +543,8 @@ export default function App() {
         if (topic) {
           try {
             const courseRes = await fetchAPI(`/api/course/${topic}`);
-            const stateRes = await fetchAPI(`/api/state/${topic}`);
-            const mIdx = stateRes.current_module_index;
-            const lIdx = stateRes.current_lesson_index;
+            const mIdx = moduleIndex;
+            const lIdx = lessonIndex;
             const currentModuleData = courseRes.modules[mIdx];
             const submodulesCovered = currentModuleData.submodules.slice(0, lIdx + 1);
             const summaryParagraphs = submodulesCovered.map((sub) => {
@@ -561,7 +570,6 @@ export default function App() {
       // ── Answer evaluation ─────────────────────────────────────────────────
       if (topic && currentQ) {
         const payload = {
-          topic,
           question: currentQ.question,
           correct_answer: currentQ.correct_answer,
           user_answer: userMessage,
@@ -578,25 +586,34 @@ export default function App() {
           return;
         }
 
-        await fetchAPI("/api/state/advance", "POST", { topic, is_correct: true });
+        let nextModIdx = moduleIndex;
+        let nextLesIdx = lessonIndex;
+        const courseRes = await fetchAPI(`/api/course/${topic}`);
+        const modulesList = courseRes.modules || [];
+
+        if (isCorrect) {
+          const currentMod = modulesList[nextModIdx];
+          const submodules = currentMod?.submodules || [];
+          if (nextLesIdx < submodules.length - 1) {
+            nextLesIdx += 1;
+          } else {
+            nextModIdx += 1;
+            nextLesIdx = 0;
+          }
+        }
 
         const headerStatus = isCorrect
           ? `🎉 **Correct!** ${feedbackBody}`
           : `❌ **Not quite!** ${feedbackBody}\n\n*The correct answer was:* \`${currentQ.correct_answer}\``;
 
-        const stateRes = await fetchAPI(`/api/state/${topic}`);
-        const courseRes = await fetchAPI(`/api/course/${topic}`);
-        const nextModIdx = stateRes.current_module_index;
-        const nextLesIdx = stateRes.current_lesson_index;
-
-        if (nextModIdx < courseRes.modules.length) {
+        if (nextModIdx < modulesList.length) {
           let moduleTransitionText = "";
-          if (nextModIdx > moduleIndex) {
+          if (isCorrect && nextModIdx > moduleIndex) {
             moduleTransitionText = `\n\n🎉 **Module ${moduleIndex + 1} Complete!**\n\n`;
           }
 
           const rawContent =
-            courseRes.modules[nextModIdx].submodules[nextLesIdx].content;
+            modulesList[nextModIdx].submodules[nextLesIdx].content;
           const sentences = rawContent
             .replace("—", ".")
             .split(".")
@@ -605,7 +622,11 @@ export default function App() {
           const shortenedFact =
             sentences.length > 0 ? sentences.slice(0, 2).join(". ") + "." : "";
 
-          const nextQData = await fetchAPI("/api/generate-question", "POST", { topic });
+          const nextQData = await fetchAPI("/api/generate-question", "POST", {
+            topic,
+            module_index: nextModIdx,
+            lesson_index: nextLesIdx,
+          });
           let nextQText = nextQData.question;
           if (nextQData.type === "multiple_choice")
             nextQText += "\n\n" + nextQData.options.join("\n");
@@ -621,6 +642,8 @@ export default function App() {
             chatHistory: [...newHistory, { role: "assistant", content: answerText }],
             updatedAt: Date.now(),
           });
+          
+          logMessage("assistant", answerText);
         } else {
           reply(
             `${headerStatus}\n\n🏆 **Course Complete!** You've finished the entire ${topic} track.\n\nType **start from scratch** to choose your restart path!`,
@@ -746,7 +769,7 @@ export default function App() {
         {/* Messages */}
         <section className="chat-messages">
           <div className="chat-inner">
-            {/* Empty state — decorative topic images, not clickable */}
+            {/* Empty state */}
             {!topic && chatHistory.length <= 1 && (
               <div className="empty-state">
                 <div className="empty-state-icon">
@@ -756,35 +779,6 @@ export default function App() {
                 <p className="empty-state-sub">
                   Type a topic below to begin — Solar, Wind, Hydropower, or Geothermal.
                 </p>
-                <div className="topic-cards-row">
-                  {[
-                    {
-                      label: "Solar",
-                      img: "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=400&q=80",
-                      accent: "#f59e0b",
-                    },
-                    {
-                      label: "Wind",
-                      img: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80",
-                      accent: "#3b82f6",
-                    },
-                    {
-                      label: "Hydropower",
-                      img: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80",
-                      accent: "#06b6d4",
-                    },
-                    {
-                      label: "Geothermal",
-                      img: "https://images.unsplash.com/photo-1570733577524-3a047079e80d?w=400&q=80",
-                      accent: "#ef4444",
-                    },
-                  ].map((item) => (
-                    <div key={item.label} className="topic-card" style={{ "--card-accent": item.accent }}>
-                      <img src={item.img} alt={item.label} className="topic-card-img" />
-                      <span className="topic-card-label">{item.label}</span>
-                    </div>
-                  ))}
-                </div>
               </div>
             )}
 
