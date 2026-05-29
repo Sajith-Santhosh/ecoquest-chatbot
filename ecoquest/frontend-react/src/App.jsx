@@ -47,13 +47,34 @@ const isValidQuizData = (data) => {
   );
 };
 
-const extractShortenedFact = (content) => {
-  const sentences = content
+const splitIntoSentences = (text) => {
+  return String(text)
     .replace(/—/g, ".")
     .split(".")
     .map((s) => s.trim())
     .filter(Boolean);
+};
+
+const extractShortenedFact = (content) => {
+  const sentences = splitIntoSentences(content);
   return sentences.length > 0 ? sentences.slice(0, 2).join(". ") + "." : "";
+};
+
+const formatQuestionText = (qData) => {
+  if (!qData || typeof qData.question !== "string") return "";
+
+  let text = qData.question;
+  if (Array.isArray(qData.options) && qData.options.length > 0) {
+    text += "\n\n" + qData.options.join("\n");
+  } else if (qData.type === "true_false") {
+    text += "\n\n(True or False?)";
+  }
+
+  if (qData.type === "error" || text.includes("taking a quick nap")) {
+    text += "\n\n*(Type **retry** to attempt generating this question again!)*";
+  }
+
+  return text;
 };
 
 // ─── Playful helpers (from old app) ──────────────────────────────────────────
@@ -112,6 +133,29 @@ const STARTER_MESSAGE =
   "I make learning about renewable energy fun through interactive questions, mini challenges, and quick games.\n\n" +
   "So, what renewable energy source would you like to explore today?\n\n" +
   "☀️ **Solar Energy**\n🌬️ **Wind Energy**\n💧 **Hydropower**\n🌋 **Geothermal Energy**";
+
+const TOPIC_CARDS = [
+  {
+    label: "Solar",
+    img: "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=400&q=80",
+    accent: "#f59e0b",
+  },
+  {
+    label: "Wind",
+    img: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80",
+    accent: "#3b82f6",
+  },
+  {
+    label: "Hydro",
+    img: "https://images.unsplash.com/photo-1606050309588-741702cceb9b?w=400&q=80",
+    accent: "#06b6d4",
+  },
+  {
+    label: "Geothermal",
+    img: "https://plus.unsplash.com/premium_photo-1661963749842-8c69a3f99987?w=400&q=80",
+    accent: "#ef4444",
+  },
+];
 
 function freshSession() {
   return {
@@ -486,10 +530,7 @@ export default function App() {
       // ── Retry command ─────────────────────────────────────────────────────
       if (userMessageClean === "retry" && topic) {
         if (currentQ && currentQ.type !== "error") {
-          let qText = currentQ.question;
-          if (currentQ.type === "multiple_choice") qText += "\n\n" + currentQ.options.join("\n");
-          else if (currentQ.type === "true_false") qText += "\n\n(True or False?)";
-          
+          const qText = formatQuestionText(currentQ);
           reply(`Let's try that again! Here is your active challenge:\n\n${qText}`, { currentQ });
           setIsLoading(false);
           return;
@@ -500,9 +541,7 @@ export default function App() {
           module_index: moduleIndex,
           lesson_index: lessonIndex,
         });
-        let qText = qData.question;
-        if (qData.options && qData.options.length > 0) qText += "\n\n" + qData.options.join("\n");
-        else if (qData.type === "true_false") qText += "\n\n(True or False?)";
+        const qText = formatQuestionText(qData);
         reply(`Let's try that again!\n\n${qText}`, { currentQ: qData });
         setIsLoading(false);
         return;
@@ -537,9 +576,7 @@ export default function App() {
           module_index: newModIdx,
           lesson_index: newLesIdx,
         });
-        let qText = qData.question;
-        if (qData.options && qData.options.length > 0) qText += "\n\n" + qData.options.join("\n");
-        else if (qData.type === "true_false") qText += "\n\n(True or False?)";
+        const qText = formatQuestionText(qData);
         reply(`🔄 ${resMessage}\n\nHere is your challenge:\n\n${qText}`, {
           moduleIndex: newModIdx,
           lessonIndex: newLesIdx,
@@ -590,11 +627,7 @@ export default function App() {
           module_index: modIdx,
           lesson_index: lesIdx,
         });
-        let qText = qData.question;
-        if (qData.options && qData.options.length > 0) qText += "\n\n" + qData.options.join("\n");
-        else if (qData.type === "true_false") qText += "\n\n(True or False?)";
-        if (qText.includes("taking a quick nap") || qData.type === "error")
-          qText += "\n\n*(Type **retry** to attempt generating this question again!)*";
+        const qText = formatQuestionText(qData);
 
         const replyText = intent.reply || (isReturning
           ? `Welcome back! Let's pick up where you left off with ${newTopic}.`
@@ -629,11 +662,7 @@ export default function App() {
             const currentModuleData = courseRes.modules[mIdx];
             const submodulesCovered = currentModuleData.submodules.slice(0, lIdx + 1);
             const summaryParagraphs = submodulesCovered.map((sub) => {
-              const sentences = sub.content
-                .replace("—", ".")
-                .split(".")
-                .map((s) => s.trim())
-                .filter((s) => s);
+              const sentences = splitIntoSentences(sub.content);
               return `• **${sub.title || "Lesson"}**: ${sentences.slice(0, 2).join(" ")}.`;
             });
             revisionBlock = `📚 **Here is a quick recap of what we've covered in Module ${mIdx + 1} so far:**\n\n${summaryParagraphs.join("\n\n")}`;
@@ -708,11 +737,7 @@ export default function App() {
             setIsLoading(false);
             return;
           }
-          let nextQText = nextQData.question;
-          if (nextQData.options && nextQData.options.length > 0)
-            nextQText += "\n\n" + nextQData.options.join("\n");
-          else if (nextQData.type === "true_false")
-            nextQText += "\n\n(True or False?)";
+          const nextQText = formatQuestionText(nextQData);
 
           const answerText = `${headerStatus}${moduleTransitionText}\n\n${getFactIntro()} ${shortenedFact}\n\n${getPlayfulTransition()}\n\n${nextQText}`;
 
@@ -791,21 +816,22 @@ export default function App() {
     return bars;
   }, [active.topicProgress, topic, moduleIndex, lessonIndex]);
 
+  const sidebarProps = {
+    sessions,
+    activeId,
+    darkMode,
+    onNewChat: startNewChat,
+    onSelectChat: selectChat,
+    onDeleteChat: deleteChat,
+    onToggleTheme: () => setDarkMode((v) => !v),
+    onClose: () => setSidebarOpen(false),
+  };
+
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className={`app-shell${sidebarOpen ? "" : " sidebar-closed"}`}>
       {/* Desktop Sidebar */}
-      <ChatSidebar
-        className="desktop-sidebar"
-        sessions={sessions}
-        activeId={activeId}
-        darkMode={darkMode}
-        onNewChat={startNewChat}
-        onSelectChat={selectChat}
-        onDeleteChat={deleteChat}
-        onToggleTheme={() => setDarkMode((v) => !v)}
-        onClose={() => setSidebarOpen(false)}
-      />
+      <ChatSidebar className="desktop-sidebar" {...sidebarProps} />
 
       {/* Mobile Sidebar overlay */}
       {sidebarOpen && (
@@ -813,16 +839,7 @@ export default function App() {
       )}
       {sidebarOpen && (
         <div className="sidebar-mobile">
-          <ChatSidebar
-            sessions={sessions}
-            activeId={activeId}
-            darkMode={darkMode}
-            onNewChat={startNewChat}
-            onSelectChat={selectChat}
-            onDeleteChat={deleteChat}
-            onToggleTheme={() => setDarkMode((v) => !v)}
-            onClose={() => setSidebarOpen(false)}
-          />
+          <ChatSidebar {...sidebarProps} />
         </div>
       )}
 
@@ -916,28 +933,7 @@ export default function App() {
                   Choose and type a topic below to begin.
                 </p>
                 <div className="topic-cards-row">
-                  {[
-                    {
-                      label: "Solar",
-                      img: "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=400&q=80",
-                      accent: "#f59e0b",
-                    },
-                    {
-                      label: "Wind",
-                      img: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80",
-                      accent: "#3b82f6",
-                    },
-                    {
-                      label: "Hydro",
-                      img: "https://images.unsplash.com/photo-1606050309588-741702cceb9b?w=400&q=80",
-                      accent: "#06b6d4",
-                    },
-                    {
-                      label: "Geothermal",
-                      img: "https://plus.unsplash.com/premium_photo-1661963749842-8c69a3f99987?w=400&q=80",
-                      accent: "#ef4444",
-                    },
-                  ].map((item) => (
+                  {TOPIC_CARDS.map((item) => (
                     <div key={item.label} className="topic-card" style={{ "--card-accent": item.accent }}>
                       <img src={item.img} alt={item.label} className="topic-card-img" />
                       <span className="topic-card-label">{item.label}</span>
