@@ -411,6 +411,16 @@ export default function App() {
 
       // ── Retry command ─────────────────────────────────────────────────────
       if (userMessageClean === "retry" && topic) {
+        if (currentQ && currentQ.type !== "error") {
+          let qText = currentQ.question;
+          if (currentQ.type === "multiple_choice") qText += "\n\n" + currentQ.options.join("\n");
+          else if (currentQ.type === "true_false") qText += "\n\n(True or False?)";
+          
+          reply(`Let's try that again! Here is your active challenge:\n\n${qText}`, { currentQ });
+          setIsLoading(false);
+          return;
+        }
+
         const qData = await fetchAPI("/api/generate-question", "POST", {
           topic,
           module_index: moduleIndex,
@@ -418,9 +428,7 @@ export default function App() {
         });
         let qText = qData.question;
         if (qData.type === "multiple_choice") qText += "\n\n" + qData.options.join("\n");
-        else if (qData.type === "true_false") qText += "\n\n*(True or False?)*";
-        if (qText.includes("taking a quick nap") || qData.type === "error")
-          qText += "\n\n*(Type **retry** to attempt generating this question again!)*";
+        else if (qData.type === "true_false") qText += "\n\n(True or False?)";
         reply(`Let's try that again!\n\n${qText}`, { currentQ: qData });
         setIsLoading(false);
         return;
@@ -593,15 +601,13 @@ export default function App() {
         const courseRes = await fetchAPI(`/api/course/${topic}`);
         const modulesList = courseRes.modules || [];
 
-        if (isCorrect) {
-          const currentMod = modulesList[nextModIdx];
-          const submodules = currentMod?.submodules || [];
-          if (nextLesIdx < submodules.length - 1) {
-            nextLesIdx += 1;
-          } else {
-            nextModIdx += 1;
-            nextLesIdx = 0;
-          }
+        const currentMod = modulesList[nextModIdx];
+        const submodules = currentMod?.submodules || [];
+        if (nextLesIdx < submodules.length - 1) {
+          nextLesIdx += 1;
+        } else {
+          nextModIdx += 1;
+          nextLesIdx = 0;
         }
 
         const headerStatus = isCorrect

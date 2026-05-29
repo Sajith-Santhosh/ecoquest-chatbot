@@ -45,11 +45,11 @@ def classify_intent(user_text: str) -> dict:
         )
         return json.loads(response.choices[0].message.content.strip())
     except Exception:
-        # Catch failure here and pass structural flags cleanly to app.py
+        # Fallback gracefully to silent all-false flags on off-topic inputs or transient errors
         return {
-            "is_topic_selection": True, 
+            "is_topic_selection": False, 
             "is_revision_request": False,
             "is_reset_intent": False,
             "new_topic": None, 
-            "reply": "Uh oh looks like the api isnt working lets wait for a while till tis back running"
+            "reply": None
         }
