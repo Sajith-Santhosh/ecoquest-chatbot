@@ -1,115 +1,77 @@
-# 🌱 EcoQuest: Your Interactive Renewable Energy Companion - Team 1
+# 🌱 EcoQuest — Renewable Energy Learning Chatbot (Team 1)
 
-Welcome to EcoQuest! 🌍 This is a fun, interactive chatbot helper designed to teach you all about clean, renewable energy tracks (like Solar, Wind, Hydropower, and Geothermal) using quick quizzes and micro-lessons.
-
-Whether you are a coding pro or a complete beginner ("noob"), this guide will help you get everything set up and running perfectly in just a few minutes!
+An interactive chatbot that teaches Solar, Wind, Hydro, and Geothermal energy through quizzes and mini-challenges.
 
 ---
 
-## 🛠️ Step 0: Install Dependencies (DO THIS FIRST)
+## 🚀 Running the App
 
-Before running anything, install the required backend and frontend packages:
+Make sure you're in the root project folder (the one containing `compose.yml`), then run:
 
 ```bash
-cd ecoquest
-pip install -r backend/requirements.txt
-pip install -r frontend/requirements.txt
+docker compose up --build -d
 ```
 
-This ensures both the API and UI have everything they need before startup.
+That's it. Docker handles everything — no manual installs needed.
 
-## 🛠️ Step 1: Choose Your Journey (How to Run the App)
-
-You have two options to start the app. **Option A (Docker) is highly recommended** because it sets up the entire playground automatically with a single command!
-
-### 🌟 Option A: The Easy Auto-Pilot Way (Docker)
-
-This way is best because you don't need to manually install Python or Node.js. Docker handles everything inside an isolated container box.
-
-1. **Open your terminal window.**
-2. **Ensure you are in the root project directory** (the folder containing `compose.yml`):
+To stop:
 
 ```bash
-# Verify you are in the root directory (ecoquest-chatbot)
+docker compose down
 ```
 
-Wipe the slate clean and start the engine by copying and pasting these commands (PowerShell friendly):
+---
 
-```powershell
-docker compose down --remove-orphans; docker compose up --build -d
-```
+## ⚙️ Configuration (Optional)
 
-*(Or if you are on standard Linux/macOS bash: `docker compose down --remove-orphans && docker compose up --build -d`)*
-
-Watch the live background setup to make sure everything boots smoothly:
+Copy the example env file and fill in your API key:
 
 ```bash
-docker compose logs -f
+cp .env.example .env
 ```
 
-(When the logs quiet down, your app is officially alive!)
+The defaults work out of the box. You only need to set `CHAT_AI_API_KEY`.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `CHAT_AI_API_KEY` | *(required)* | Your LLM API key |
+| `API_PORT` | `8000` | Backend port |
+| `UI_PORT` | `5173` | Frontend port |
+| `API_BASE_URL` | *(auto-detected)* | Backend URL (leave blank in Codespaces) |
+| `DATA_DIR` | `./ecoquest/data` | Where the SQLite log file is saved |
 
 ---
 
-## 💻 Option B: The Manual Way (Without Docker)
+## 🌐 Running in GitHub Codespaces
 
-If you prefer running things directly on your machine instead of using containers, you need to open two separate terminal windows:
+After `docker compose up --build -d`, go to the **Ports** tab and set both Port `5173` and Port `8000` to **Public**. Then open the Port 5173 link.
 
-### Window 1: Start the Backend API (Python)
+To run with a participant ID (for the research experiment):
 
-```bash
-cd ecoquest/backend
-python -m venv venv
-source venv/bin/activate  # On Windows use: venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
 ```
-
-### Window 2: Start the Frontend UI (React)
-
-```bash
-cd ecoquest/frontend-react
-npm install
-npm run dev
+https://your-codespace-5173.app.github.dev/?pid=JANE010190
 ```
 
 ---
 
-## 🌐 Step 2: The "Cloud Workspace" Golden Rule (CRITICAL)
+## 📥 Downloading Chat Logs
 
-Are you running this project inside a cloud platform like GitHub Codespaces, Gitpod, AWS Cloud9, or Google IDX?
+All chat interactions are stored in `ecoquest/data/ecoquest.db` (or wherever `DATA_DIR` points).
 
-If yes, your web browser will block the frontend from talking to the backend automatically due to cloud security walls. You must open the communication gate manually:
+**Option 1 — Export as JSON** (while the app is running):
+```
+http://localhost:8000/api/logs/export
+```
 
-* Look at the very bottom panel area of your workspace screen and click the Ports tab.
-* Find Port 5173 (UI) and Port 8000 (API).
-* Right-click **Private** under Port Visibility for both ports.
-* Change them to **Public**.
-
-💡 Why did we do this? This allows the frontend to communicate with the backend securely.
-
----
-
-## 🧭 Step 3: Open the App and Play!
-
-Once your ports are public, click the link for Port 5173 (or preview URL).
-
-The EcoQuest dashboard will load.
-
-Type **Solar** or **Wind** in the chat box to start!
+**Option 2 — Download the database file directly:**
+Right-click `ecoquest/data/ecoquest.db` in the file explorer → Download. Open it with [DB Browser for SQLite](https://sqlitebrowser.org/).
 
 ---
 
-## 🚑 Quick Troubleshooting for Common Glitches
+## 🔧 Troubleshooting
 
-❌ **Error: "Connection error: Failed to fetch"**
-Fix: Backend is unreachable. Make Port 8000 Public in Ports panel.
+**"Failed to fetch" / CORS error** → Port 8000 isn't public. Go to the Ports tab and set it to Public.
 
-❌ **Error: "Dockerfile: no such file or directory"**
-Fix: You are in the wrong folder. Run `cd ecoquest` first.
+**"Dockerfile not found"** → You're in the wrong folder. `cd` back to the root (the folder with `compose.yml`).
 
----
-
-## 🔄 Resetting Your Progress
-
-Type `reset` in the chat anytime to restart your learning path.
+**Want to reset your progress?** → Type `reset` in the chat.
