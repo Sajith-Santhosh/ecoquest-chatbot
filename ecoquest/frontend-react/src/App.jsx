@@ -776,9 +776,41 @@ export default function App() {
                   <Icon name="energy_savings_leaf" size={40} filled />
                 </div>
                 <h2 className="empty-state-title">What would you like to learn?</h2>
-                <p className="empty-state-sub">
-                  Type a topic below to begin — Solar, Wind, Hydropower, or Geothermal.
+                <p className="empty-state-bio" style={{ margin: "0.5rem 0 1rem 0", fontSize: "0.95rem", opacity: 0.8, textAlign: "center", maxWidth: "480px" }}>
+                  Your friendly AI tutor for renewable energy. Ditch the boring textbooks — let's learn in an interactive, gamified way! ⚡
                 </p>
+                <p className="empty-state-sub" style={{ marginBottom: "1.5rem" }}>
+                  Type a topic below to begin — Solar, Wind, Hydro, or Geothermal.
+                </p>
+                <div className="topic-cards-row">
+                  {[
+                    {
+                      label: "Solar",
+                      img: "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=400&q=80",
+                      accent: "#f59e0b",
+                    },
+                    {
+                      label: "Wind",
+                      img: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80",
+                      accent: "#3b82f6",
+                    },
+                    {
+                      label: "Hydro",
+                      img: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80",
+                      accent: "#06b6d4",
+                    },
+                    {
+                      label: "Geothermal",
+                      img: "https://images.unsplash.com/photo-1570733577524-3a047079e80d?w=400&q=80",
+                      accent: "#ef4444",
+                    },
+                  ].map((item) => (
+                    <div key={item.label} className="topic-card" style={{ "--card-accent": item.accent }}>
+                      <img src={item.img} alt={item.label} className="topic-card-img" />
+                      <span className="topic-card-label">{item.label}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -857,8 +889,8 @@ export default function App() {
                 }}
                 placeholder={
                   topic
-                    ? "Type your answer or ask for a hint…"
-                    : "Try Solar, Wind, Hydropower, or Geothermal…"
+                    ? "Type your reply…"
+                    : "Try Solar, Wind, Hydro, or Geothermal…"
                 }
                 className="composer-input"
                 disabled={isLoading}
