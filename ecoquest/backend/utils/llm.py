@@ -42,9 +42,6 @@ AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
   -> Set "options": []
   -> Set "correct_answer": The exact single-word or phrase.
 
-- "riddle": A context-driven "Who am I?" or "What am I?" riddle describing a specific term, component, or concept from the text.
-  -> Set "options": []
-  -> Set "correct_answer": The concept being described.
 
 Respond ONLY with valid JSON. Format:
 {
