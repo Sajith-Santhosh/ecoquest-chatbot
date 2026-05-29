@@ -45,6 +45,26 @@ const getFactIntro = () => {
   return intros[Math.floor(Math.random() * intros.length)];
 };
 
+const getCorrectHeader = () => {
+  const headers = [
+    "🎉 **Correct!**",
+    "🎉 **Nailed it!**",
+    "🎉 **Spot on!**",
+    "🎉 **You got it!**",
+  ];
+  return headers[Math.floor(Math.random() * headers.length)];
+};
+
+const getIncorrectHeader = () => {
+  const headers = [
+    "❌ **Not quite!**",
+    "❌ **Close, but not there yet!**",
+    "❌ **Almost!**",
+    "❌ **Not this time!**",
+  ];
+  return headers[Math.floor(Math.random() * headers.length)];
+};
+
 // ─── Session / localStorage helpers (from new app) ───────────────────────────
 const SESSIONS_KEY = "ecoquest_sessions";
 const ACTIVE_KEY = "ecoquest_active_chat";
@@ -68,6 +88,7 @@ function freshSession() {
     moduleIndex: 0,
     lessonIndex: 0,
     awaitingResetChoice: false,
+    topicProgress: {},
     chatHistory: [{ role: "assistant", content: STARTER_MESSAGE }],
     updatedAt: Date.now(),
     createdAt: Date.now(),
@@ -332,6 +353,12 @@ export default function App() {
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [inputText]);
 
+  // ── Sticky cursor: refocus input after loading completes ───────────────────
+  useEffect(() => {
+    if (!isLoading) {
+      inputRef.current?.focus();
+    }
+  }, [isLoading]);
 
 
   // ── Session helpers ─────────────────────────────────────────────────────────
@@ -340,6 +367,17 @@ export default function App() {
       prev.map((s) => {
         if (s.id !== activeId) return s;
         const next = { ...s, ...patch, updatedAt: Date.now() };
+        // Auto-sync topicProgress whenever we have a topic
+        if (next.topic) {
+          next.topicProgress = {
+            ...(s.topicProgress || {}),
+            ...(next.topicProgress || {}),
+            [next.topic]: {
+              moduleIndex: next.moduleIndex,
+              lessonIndex: next.lessonIndex,
+            },
+          };
+        }
         next.title = deriveTitle(next);
         return next;
       })
@@ -503,8 +541,12 @@ export default function App() {
       // ── Topic selection ───────────────────────────────────────────────────
       if (intent.is_topic_selection && newTopic) {
         const courseRes = await fetchAPI(`/api/course/${newTopic}`);
-        const modIdx = 0;
-        const lesIdx = 0;
+
+        // Restore saved progress if the user has been to this topic before
+        const savedProgress = active.topicProgress?.[newTopic];
+        const modIdx = savedProgress?.moduleIndex ?? 0;
+        const lesIdx = savedProgress?.lessonIndex ?? 0;
+        const isReturning = !!savedProgress;
         const modTitle = courseRes.modules[modIdx]?.module_title || `Module ${modIdx + 1}`;
 
         const qData = await fetchAPI("/api/generate-question", "POST", {
@@ -518,9 +560,12 @@ export default function App() {
         if (qText.includes("taking a quick nap") || qData.type === "error")
           qText += "\n\n*(Type **retry** to attempt generating this question again!)*";
 
-        const replyText = intent.reply || `Great choice! Let's dive into ${newTopic}.`;
-        const fullWelcome =
-          `${replyText}\n\nLet's start with **Module ${modIdx + 1}: ${modTitle}**.\n\nHere is your first challenge:\n\n${qText}`;
+        const replyText = intent.reply || (isReturning
+          ? `Welcome back! Let's pick up where you left off with ${newTopic}.`
+          : `Great choice! Let's dive into ${newTopic}.`);
+        const fullWelcome = isReturning
+          ? `${replyText}\n\nContinuing from **Module ${modIdx + 1}: ${modTitle}**, Lesson ${lesIdx + 1}.\n\nHere is your next challenge:\n\n${qText}`
+          : `${replyText}\n\nLet's start with **Module ${modIdx + 1}: ${modTitle}**.\n\nHere is your first challenge:\n\n${qText}`;
 
         patchActive({
           topic: newTopic,
@@ -533,16 +578,6 @@ export default function App() {
         
         // Log the assistant reply with the new topic context
         logMessage("assistant", fullWelcome, newTopic);
-
-        // Force title update manually after topic set
-        setSessions((prev) =>
-          prev.map((s) => {
-            if (s.id !== activeId) return s;
-            const next = { ...s, topic: newTopic, moduleIndex: modIdx, lessonIndex: lesIdx, currentQ: qData, chatHistory: [...newHistory, { role: "assistant", content: fullWelcome }], updatedAt: Date.now() };
-            next.title = deriveTitle(next);
-            return next;
-          })
-        );
         setIsLoading(false);
         return;
       }
@@ -611,13 +646,14 @@ export default function App() {
         }
 
         const headerStatus = isCorrect
-          ? `🎉 **Correct!** ${feedbackBody}`
-          : `❌ **Not quite!** ${feedbackBody}\n\nThe correct answer was: \`${currentQ.correct_answer}\``;
+          ? `${getCorrectHeader()} ${feedbackBody}`
+          : `${getIncorrectHeader()} ${feedbackBody}\n\nThe correct answer was: \`${currentQ.correct_answer}\``;
 
         if (nextModIdx < modulesList.length) {
           let moduleTransitionText = "";
           if (isCorrect && nextModIdx > moduleIndex) {
-            moduleTransitionText = `\n\n🎉 **Module ${moduleIndex + 1} Complete!**\n\n`;
+            const nextModTitle = modulesList[nextModIdx]?.module_title || `Module ${nextModIdx + 1}`;
+            moduleTransitionText = `\n\n🎉🎉 **Congratulations — Module ${moduleIndex + 1} Complete!** You crushed it! 💪\n\nReady for the next chapter? Let's jump into **Module ${nextModIdx + 1}: ${nextModTitle}**!\n\n`;
           }
 
           const rawContent =
@@ -672,12 +708,51 @@ export default function App() {
     }
 
     setIsLoading(false);
+    // Focus will be restored by the isLoading useEffect
   };
 
-  // ── Progress bar ────────────────────────────────────────────────────────────
-  const moduleProgress = topic
-    ? Math.min(100, ((moduleIndex * 5 + lessonIndex + 1) / 15) * 100)
-    : 0;
+  // ── Multi-track progress bars ───────────────────────────────────────────────
+  const TRACK_COLORS = {
+    solar: "#f59e0b",
+    wind: "#3b82f6",
+    hydro: "#06b6d4",
+    hydropower: "#06b6d4",
+    geothermal: "#ef4444",
+  };
+  const TRACK_LABELS = {
+    solar: "Solar",
+    wind: "Wind",
+    hydro: "Hydro",
+    hydropower: "Hydro",
+    geothermal: "Geo",
+  };
+  const calcProgress = (mIdx, lIdx) =>
+    Math.min(100, ((mIdx * 5 + lIdx + 1) / 15) * 100);
+
+  const trackBars = useMemo(() => {
+    const tp = active.topicProgress || {};
+    // Build list from topicProgress, using live values for the current topic
+    const bars = [];
+    const seen = new Set();
+    for (const [t, prog] of Object.entries(tp)) {
+      const key = t === "hydropower" ? "hydro" : t;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const isCurrent = t === topic;
+      const mIdx = isCurrent ? moduleIndex : prog.moduleIndex;
+      const lIdx = isCurrent ? lessonIndex : prog.lessonIndex;
+      bars.push({
+        topic: t,
+        label: TRACK_LABELS[t] || t,
+        color: TRACK_COLORS[t] || "var(--accent)",
+        pct: calcProgress(mIdx, lIdx),
+        mIdx,
+        lIdx,
+        isCurrent,
+      });
+    }
+    return bars;
+  }, [active.topicProgress, topic, moduleIndex, lessonIndex]);
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
@@ -750,17 +825,30 @@ export default function App() {
             </div>
           </div>
           <div className="chat-header-right">
-            {topic && (
-              <div className="module-track">
-                <div className="module-track-bar">
+            {trackBars.length > 0 && (
+              <div className="multi-track-wrap">
+                {trackBars.map((bar) => (
                   <div
-                    className="module-track-fill"
-                    style={{ width: `${moduleProgress}%` }}
-                  />
-                </div>
-                <span className="module-track-label">
-                  M{moduleIndex + 1} · L{lessonIndex + 1}
-                </span>
+                    key={bar.topic}
+                    className={`module-track${bar.isCurrent ? " current" : ""}`}
+                  >
+                    <span
+                      className="module-track-topic"
+                      style={{ color: bar.color }}
+                    >
+                      {bar.label}
+                    </span>
+                    <div className="module-track-bar">
+                      <div
+                        className="module-track-fill"
+                        style={{ width: `${bar.pct}%`, background: bar.color }}
+                      />
+                    </div>
+                    <span className="module-track-label">
+                      M{bar.mIdx + 1}·L{bar.lIdx + 1}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
             <button
