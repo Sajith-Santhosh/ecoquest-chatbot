@@ -22,7 +22,7 @@ docker compose down
 
 ---
 
-## ⚙️ Configuration (Optional)
+## ⚙️ Configuration
 
 Copy the example env file and fill in your API key:
 
@@ -37,41 +37,59 @@ The defaults work out of the box. You only need to set `CHAT_AI_API_KEY`.
 | `CHAT_AI_API_KEY` | *(required)* | Your LLM API key |
 | `API_PORT` | `8000` | Backend port |
 | `UI_PORT` | `5173` | Frontend port |
-| `API_BASE_URL` | *(auto-detected)* | Backend URL (leave blank in Codespaces) |
+| `API_BASE_URL` | *(leave blank)* | Backend URL, auto-detected if empty |
 | `DATA_DIR` | `./ecoquest/data` | Where the SQLite log file is saved |
 
 ---
 
-## 🌐 Running in GitHub Codespaces
+## 🌐 Opening the App
 
-After `docker compose up --build -d`, go to the **Ports** tab and set both Port `5173` and Port `8000` to **Public**. Then open the Port 5173 link.
-
-To run with a participant ID (for the research experiment):
-
+Once running, open:
 ```
-https://your-codespace-5173.app.github.dev/?pid=JANE010190
+http://localhost:5173
 ```
+
+---
+
+## 🧪 Research Experiment — Participant Links
+
+Each participant gets a personalised link containing their unique participant ID.
+
+**Participant ID format:** `eco` + first 4 letters of first name (uppercase) + date of birth in `DDMMYY`
+
+| Name | DOB | Participant ID |
+|---|---|---|
+| Jane Smith | 01 Jan 1990 | `ecoJANE010190` |
+| Michael Brown | 25 Dec 1995 | `ecoMICH251295` |
+| Li Wei | 07 Mar 2000 | `ecoLIWE070300` |
+
+**Their link looks like:**
+```
+http://localhost:5173/?pid=ecoJANE010190
+```
+
+Just take the base URL and add `/?pid=PARTICIPANTID` to the end. The chatbot will automatically attach this ID to every message they send, linking their full chat log to their survey responses.
 
 ---
 
 ## 📥 Downloading Chat Logs
 
-All chat interactions are stored in `ecoquest/data/ecoquest.db` (or wherever `DATA_DIR` points).
+All interactions are stored in `ecoquest/data/ecoquest.db` (or wherever `DATA_DIR` points).
 
-**Option 1 — Export as JSON** (while the app is running):
+**Export as JSON** (while the app is running):
 ```
 http://localhost:8000/api/logs/export
 ```
 
-**Option 2 — Download the database file directly:**
-Right-click `ecoquest/data/ecoquest.db` in the file explorer → Download. Open it with [DB Browser for SQLite](https://sqlitebrowser.org/).
+**Download the raw database:**
+Grab `ecoquest/data/ecoquest.db` and open it with [DB Browser for SQLite](https://sqlitebrowser.org/) for a full spreadsheet-style view, filterable by participant ID, topic, and timestamp.
 
 ---
 
 ## 🔧 Troubleshooting
 
-**"Failed to fetch" / CORS error** → Port 8000 isn't public. Go to the Ports tab and set it to Public.
+**"Failed to fetch" / connection error** → Backend isn't reachable. Make sure the containers are running (`docker compose ps`) and port 8000 is accessible.
 
-**"Dockerfile not found"** → You're in the wrong folder. `cd` back to the root (the folder with `compose.yml`).
+**"Dockerfile not found"** → Wrong folder. `cd` to the root directory (the one containing `compose.yml`).
 
-**Want to reset your progress?** → Type `reset` in the chat.
+**Reset progress** → Type `reset` in the chat.
