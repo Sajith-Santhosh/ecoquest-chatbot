@@ -427,7 +427,7 @@ export default function App() {
           lesson_index: lessonIndex,
         });
         let qText = qData.question;
-        if (qData.type === "multiple_choice") qText += "\n\n" + qData.options.join("\n");
+        if (qData.options && qData.options.length > 0) qText += "\n\n" + qData.options.join("\n");
         else if (qData.type === "true_false") qText += "\n\n(True or False?)";
         reply(`Let's try that again!\n\n${qText}`, { currentQ: qData });
         setIsLoading(false);
@@ -464,8 +464,8 @@ export default function App() {
           lesson_index: newLesIdx,
         });
         let qText = qData.question;
-        if (qData.type === "multiple_choice") qText += "\n\n" + qData.options.join("\n");
-        else if (qData.type === "true_false") qText += "\n\n*(True or False?)*";
+        if (qData.options && qData.options.length > 0) qText += "\n\n" + qData.options.join("\n");
+        else if (qData.type === "true_false") qText += "\n\n(True or False?)";
         reply(`🔄 ${resMessage}\n\nHere is your challenge:\n\n${qText}`, {
           moduleIndex: newModIdx,
           lessonIndex: newLesIdx,
@@ -513,8 +513,8 @@ export default function App() {
           lesson_index: lesIdx,
         });
         let qText = qData.question;
-        if (qData.type === "multiple_choice") qText += "\n\n" + qData.options.join("\n");
-        else if (qData.type === "true_false") qText += "\n\n*(True or False?)*";
+        if (qData.options && qData.options.length > 0) qText += "\n\n" + qData.options.join("\n");
+        else if (qData.type === "true_false") qText += "\n\n(True or False?)";
         if (qText.includes("taking a quick nap") || qData.type === "error")
           qText += "\n\n*(Type **retry** to attempt generating this question again!)*";
 
@@ -636,10 +636,10 @@ export default function App() {
             lesson_index: nextLesIdx,
           });
           let nextQText = nextQData.question;
-          if (nextQData.type === "multiple_choice")
+          if (nextQData.options && nextQData.options.length > 0)
             nextQText += "\n\n" + nextQData.options.join("\n");
           else if (nextQData.type === "true_false")
-            nextQText += "\n\n*(True or False?)*";
+            nextQText += "\n\n(True or False?)";
 
           const answerText = `${headerStatus}${moduleTransitionText}\n\n${getFactIntro()} ${shortenedFact}\n\n${getPlayfulTransition()}\n\n${nextQText}`;
 
