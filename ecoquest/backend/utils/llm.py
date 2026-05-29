@@ -46,14 +46,6 @@ AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
   -> Set "options": []
   -> Set "correct_answer": The concept being described.
 
-- "would_you_rather": Present a balanced, conceptually relevant choice comparing two distinct things or scenarios explicitly detailed in the text.
-  -> Set "options": ["A. [Choice A text]", "B. [Choice B text]"]
-  -> Set "correct_answer": "A" or "B" (whichever choice fits the prompt's condition better conceptually)
-
-- "find_incorrect": Present 4 statements where 3 are perfectly true based on the text, and exactly 1 statement is explicitly false or altered. The user must find the wrong statement.
-  -> Set "options": ["A. [True statement 1]", "B. [True statement 2]", "C. [Incorrect statement]", "D. [True statement 3]"]
-  -> Set "correct_answer": The label and text of the false option (e.g., "C. [Incorrect statement]")
-
 Respond ONLY with valid JSON. Format:
 {
   "type": "multiple_choice" | "true_false" | "fill_in_blank" | "one_word" | "riddle" | "would_you_rather" | "find_incorrect",
