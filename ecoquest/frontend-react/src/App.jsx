@@ -140,12 +140,14 @@ function Icon({ name, size = 20, filled = false, className = "" }) {
 }
 
 function MessageContent({ text }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
   return (
     <>
       {parts.map((part, idx) => {
         if (part.startsWith("**") && part.endsWith("**"))
           return <strong key={idx}>{part.slice(2, -2)}</strong>;
+        if (part.startsWith("*") && part.endsWith("*"))
+          return <em key={idx}>{part.slice(1, -1)}</em>;
         if (part.startsWith("`") && part.endsWith("`"))
           return <code key={idx}>{part.slice(1, -1)}</code>;
         return (
@@ -495,7 +497,7 @@ export default function App() {
         const courseRes = await fetchAPI(`/api/course/${newTopic}`);
         const modIdx = 0;
         const lesIdx = 0;
-        const modTitle = courseRes.modules[modIdx]?.title || `Module ${modIdx + 1}`;
+        const modTitle = courseRes.modules[modIdx]?.module_title || `Module ${modIdx + 1}`;
 
         const qData = await fetchAPI("/api/generate-question", "POST", {
           topic: newTopic,
@@ -604,7 +606,7 @@ export default function App() {
 
         const headerStatus = isCorrect
           ? `🎉 **Correct!** ${feedbackBody}`
-          : `❌ **Not quite!** ${feedbackBody}\n\n*The correct answer was:* \`${currentQ.correct_answer}\``;
+          : `❌ **Not quite!** ${feedbackBody}\n\nThe correct answer was: \`${currentQ.correct_answer}\``;
 
         if (nextModIdx < modulesList.length) {
           let moduleTransitionText = "";
