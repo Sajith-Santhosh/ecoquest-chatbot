@@ -110,16 +110,6 @@ const getCorrectHeader = () => {
   return headers[Math.floor(Math.random() * headers.length)];
 };
 
-const getIncorrectHeader = () => {
-  const headers = [
-    "❌ **Not quite!**",
-    "❌ **Close, but not there yet!**",
-    "❌ **Almost!**",
-    "❌ **Not this time!**",
-  ];
-  return headers[Math.floor(Math.random() * headers.length)];
-};
-
 // ─── Session / localStorage helpers (from new app) ───────────────────────────
 const SESSIONS_KEY = "ecoquest_sessions";
 const ACTIVE_KEY = "ecoquest_active_chat";
@@ -712,7 +702,7 @@ export default function App() {
 
         const headerStatus = isCorrect
           ? `${getCorrectHeader()} ${feedbackBody}`
-          : `${getIncorrectHeader()} ${feedbackBody}\n\nThe correct answer was: \`${currentQ.correct_answer}\``;
+          : `${feedbackBody}\n\nThe correct answer was: \`${currentQ.correct_answer}\``;
 
         if (nextModIdx < modulesList.length) {
           let moduleTransitionText = "";
@@ -765,8 +755,11 @@ export default function App() {
       reply(
         "I didn't quite catch that. Please tell me which topic you'd like to explore: Solar, Wind, Hydropower, or Geothermal."
       );
+      setIsLoading(false);
+      return;
     } catch (e) {
       reply(`❌ Connection error: ${e.message}`);
+      setIsLoading(false);
     }
 
     setIsLoading(false);
