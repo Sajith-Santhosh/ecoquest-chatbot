@@ -55,17 +55,17 @@ http://localhost:5173
 
 Each participant gets a personalised link containing their unique participant ID.
 
-**Participant ID format:** `eco` + first 4 letters of first name (uppercase) + date of birth in `DDMMYY`
+**Participant ID format:** first 4 letters of first name (uppercase) + date of birth in `DDMMYY`
 
 | Name | DOB | Participant ID |
 |---|---|---|
-| Jane Smith | 01 Jan 1990 | `ecoJANE010190` |
-| Michael Brown | 25 Dec 1995 | `ecoMICH251295` |
-| Li Wei | 07 Mar 2000 | `ecoLIWE070300` |
+| Jane Smith | 01 Jan 1990 | `JANE010190` |
+| Michael Brown | 25 Dec 1995 | `MICH251295` |
+| Li Wei | 07 Mar 2000 | `LIWE070300` |
 
 **Their link looks like:**
 ```
-http://localhost:5173/?pid=ecoJANE010190
+http://localhost:5173/?pid=JANE010190
 ```
 
 Just take the base URL and add `/?pid=PARTICIPANTID` to the end. The chatbot will automatically attach this ID to every message they send, linking their full chat log to their survey responses.
