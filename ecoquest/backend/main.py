@@ -68,10 +68,14 @@ def api_generate_question(req: GenerateQuestionRequest):
         submodules = current_module.get("submodules", [])
         current_lesson = submodules[req.lesson_index]
         content = current_lesson["content"]
+        
+        # Split into sentences and keep the first two
+        sentences = [s.strip() for s in content.replace("—", ".").split(".") if s.strip()]
+        lesson_content = ". ".join(sentences[:2]) + "." if sentences else ""
     except IndexError:
         raise HTTPException(status_code=400, detail="Topic completed or invalid index position.")
 
-    return generate_question(content)
+    return generate_question(lesson_content)
 
 @app.post("/api/evaluate-answer")
 def api_evaluate_answer(req: EvaluationRequest):

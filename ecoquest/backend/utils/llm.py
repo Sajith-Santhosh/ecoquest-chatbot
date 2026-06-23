@@ -24,10 +24,12 @@ CRITICAL SELECTION RULE:
 You MUST pick randomly and evenly across all 8 available game formats. Do not bias toward multiple choice. Every single game format has an equal chance of being selected.
 
 CRITICAL CONTENT RULES:
-1. The question, riddle, options, and correct answers MUST be derived ONLY and directly from the provided text.
+1. The question, options, and correct answers MUST be derived ONLY and directly from the provided text.
 2. DO NOT use external knowledge, facts, or outside information not explicitly mentioned in the text.
 3. Avoid fill-in-the-blank prompts that simply blank a repeated phrase or the same keyword used in the sentence itself. For example, do not generate a blank like "______ of geothermal potential" where the answer is the repeated phrase from the text.
 4. If the lesson text contains a repeated topic phrase or obvious keyword, choose a different game type or rephrase the question so the missing answer is meaningful.
+5. Use extremely simple, beginner-friendly language. Avoid any complex jargon, advanced technical details, or math calculations/formulas.
+6. The question must be clear, direct, and suitable for a beginner.
 
 AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
 
@@ -50,7 +52,7 @@ AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
 
 Respond ONLY with valid JSON. Format:
 {
-  "type": "multiple_choice" | "true_false" | "fill_in_blank" | "one_word" | "riddle" | "would_you_rather" | "find_incorrect",
+  "type": "multiple_choice" | "true_false" | "fill_in_blank" | "one_word",
   "question": "text",
   "options": [],
   "correct_answer": "text",
@@ -76,9 +78,10 @@ Determine which category the user's answer falls into and write your feedback ba
    - Reassure them encouragingly ("Not an issue at all! That's exactly why I'm here — to help you learn!") and explain.
 
 CRITICAL FEEDBACK FORMAT RULES:
-1. Keep the total response short (2-3 sentences max) using simple, casual language.
-2. Be extremely lenient with minor spelling, capitalization, or phrasing variations.
-3. The final sentence MUST be an engaging hook to keep the user interested. Choose one of these styles randomly:
+1. Keep the total response short (1-2 sentences max, 1-2 lines max on the screen) using extremely simple, semi-casual, friendly, and encouraging language.
+2. Avoid any robotic, academic, or textbook tone. Never include long explanations or math/formula details.
+3. Be extremely lenient with minor spelling, capitalization, or phrasing variations.
+4. The final sentence MUST be an engaging hook to keep the user interested. Choose one of these styles randomly:
    - A realistic everyday example related to the topic.
    - A quick relevant statistic.
    - A surprising "Did you know?" style trivia fact.
@@ -101,9 +104,6 @@ def _is_valid_question_payload(data: dict) -> bool:
         "true_false",
         "fill_in_blank",
         "one_word",
-        "riddle",
-        "would_you_rather",
-        "find_incorrect",
         "error",
     }:
         return False

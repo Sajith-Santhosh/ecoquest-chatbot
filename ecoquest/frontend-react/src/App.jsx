@@ -29,9 +29,6 @@ const VALID_QUIZ_TYPES = new Set([
   "true_false",
   "fill_in_blank",
   "one_word",
-  "riddle",
-  "would_you_rather",
-  "find_incorrect",
   "error",
 ]);
 
@@ -60,14 +57,50 @@ const extractShortenedFact = (content) => {
   return sentences.length > 0 ? sentences.slice(0, 2).join(". ") + "." : "";
 };
 
+const parseLesson = (content) => {
+  const sentences = splitIntoSentences(content);
+  const lesson = sentences.slice(0, 2).join(". ") + (sentences.length > 0 ? "." : "");
+  const funFact = sentences.length > 2 ? sentences[2] + "." : "";
+  return { lesson, funFact };
+};
+
+const getRandomLessonIntro = () => {
+  const intros = [
+    "Let’s learn something new ⚡",
+    "Let’s explore this idea 🌱",
+    "Time for a quick concept 🚀",
+    "Let's check out a cool concept 🌍",
+    "Here is something interesting to learn 🧠",
+    "Ready for a quick insight? ⚡",
+  ];
+  return intros[Math.floor(Math.random() * intros.length)];
+};
+
+const getQuestionIntro = (qType) => {
+  if (qType === "true_false") {
+    return "True or False? 🤔";
+  }
+  if (qType === "multiple_choice") {
+    return "Pick the correct option 🎯";
+  }
+  if (qType === "fill_in_blank") {
+    const intros = ["Fill in the blank 🧠", "Complete this 🔍"];
+    return intros[Math.floor(Math.random() * intros.length)];
+  }
+  const intros = [
+    "Let’s see how you do 👀",
+    "Quick check for you ⚡",
+    "Try this one 🌟",
+  ];
+  return intros[Math.floor(Math.random() * intros.length)];
+};
+
 const formatQuestionText = (qData) => {
   if (!qData || typeof qData.question !== "string") return "";
 
   let text = qData.question;
   if (Array.isArray(qData.options) && qData.options.length > 0) {
     text += "\n\n" + qData.options.join("\n");
-  } else if (qData.type === "true_false") {
-    text += "\n\n(True or False?)";
   }
 
   if (qData.type === "error" || text.includes("taking a quick nap")) {
@@ -75,6 +108,15 @@ const formatQuestionText = (qData) => {
   }
 
   return text;
+};
+
+const assembleLessonBlock = (lessonContent, funFactContent, qData) => {
+  const intro = getRandomLessonIntro();
+  const funFactPart = funFactContent ? `\n\n💡 **Fun Fact:** ${funFactContent}` : "";
+  const qIntro = getQuestionIntro(qData?.type);
+  const qText = formatQuestionText(qData);
+  
+  return `${intro}\n\n${lessonContent}${funFactPart}\n\n${qIntro}\n${qText}`;
 };
 
 // ─── Playful helpers (from old app) ──────────────────────────────────────────
@@ -349,13 +391,15 @@ export default function App() {
     return window.matchMedia("(prefers-color-scheme: dark)").matches;
   });
 
-  const [sessions, setSessions] = useState(loadSessions);
-  const [activeId, setActiveId] = useState(() => {
+  const [initialData] = useState(() => {
+        const loaded = loadSessions();
     const saved = localStorage.getItem(ACTIVE_KEY);
-    const loaded = loadSessions();
-    if (saved && loaded.some((s) => s.id === saved)) return saved;
-    return loaded[0].id;
+    const activeId = saved && loaded.some((s) => s.id === saved) ? saved : (loaded[0]?.id || null);
+    return { sessions: loaded, activeId };
   });
+
+  const [sessions, setSessions] = useState(initialData.sessions);
+  const [activeId, setActiveId] = useState(initialData.activeId);
 
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -561,13 +605,22 @@ export default function App() {
           return;
         }
 
+        const courseRes = await fetchAPI(`/api/course/${topic}`);
+        const modulesList = courseRes.modules || [];
+        const currentLessonContent = modulesList[newModIdx]?.submodules[newLesIdx]?.content || "";
+        const { lesson, funFact } = parseLesson(currentLessonContent);
+
         const qData = await apiPost("/api/generate-question", {
           topic,
           module_index: newModIdx,
           lesson_index: newLesIdx,
         });
-        const qText = formatQuestionText(qData);
-        reply(`🔄 ${resMessage}\n\nHere is your challenge:\n\n${qText}`, {
+
+        const trackName = topic.charAt(0).toUpperCase() + topic.slice(1);
+        const introText = `🔄 ${resMessage}\n\nLet's explore ${trackName} energy and module ${newModIdx + 1}! 🚀`;
+        const lessonPart = assembleLessonBlock(lesson, funFact, qData);
+        const resetReplyText = `${introText}\n\n${lessonPart}`;
+        reply(resetReplyText, {
           moduleIndex: newModIdx,
           lessonIndex: newLesIdx,
           currentQ: qData,
@@ -610,21 +663,22 @@ export default function App() {
         const modIdx = savedProgress?.moduleIndex ?? 0;
         const lesIdx = savedProgress?.lessonIndex ?? 0;
         const isReturning = !!savedProgress;
-        const modTitle = courseRes.modules[modIdx]?.module_title || `Module ${modIdx + 1}`;
 
         const qData = await apiPost("/api/generate-question", {
           topic: newTopic,
           module_index: modIdx,
           lesson_index: lesIdx,
         });
-        const qText = formatQuestionText(qData);
 
-        const replyText = intent.reply || (isReturning
-          ? `Welcome back! Let's pick up where you left off with ${newTopic}.`
-          : `Great choice! Let's dive into ${newTopic}.`);
-        const fullWelcome = isReturning
-          ? `${replyText}\n\nContinuing from **Module ${modIdx + 1}: ${modTitle}**, Lesson ${lesIdx + 1}.\n\nHere is your next challenge:\n\n${qText}`
-          : `${replyText}\n\nLet's start with **Module ${modIdx + 1}: ${modTitle}**.\n\nHere is your first challenge:\n\n${qText}`;
+        const currentLessonContent = courseRes.modules[modIdx]?.submodules[lesIdx]?.content || "";
+        const { lesson, funFact } = parseLesson(currentLessonContent);
+
+        const trackName = newTopic.charAt(0).toUpperCase() + newTopic.slice(1);
+        const introText = isReturning
+          ? `Welcome back! Let's explore ${trackName} energy : Module ${modIdx + 1}! 🚀`
+          : `Let's explore ${trackName} energy : Module ${modIdx + 1}! 🚀`;
+        const lessonPart = assembleLessonBlock(lesson, funFact, qData);
+        const fullWelcome = `${introText}\n\n${lessonPart}`;
 
         patchActive({
           topic: newTopic,
@@ -701,19 +755,17 @@ export default function App() {
         }
 
         const headerStatus = isCorrect
-          ? `${getCorrectHeader()} ${feedbackBody}`
-          : `${feedbackBody}\n\nThe correct answer was: \`${currentQ.correct_answer}\``;
+          ? `🎉 **Correct!** ${feedbackBody}`
+          : `${feedbackBody} (Correct answer: \`${currentQ.correct_answer}\`)`;
 
         if (nextModIdx < modulesList.length) {
           let moduleTransitionText = "";
           if (isCorrect && nextModIdx > moduleIndex) {
-            const nextModTitle = modulesList[nextModIdx]?.module_title || `Module ${nextModIdx + 1}`;
-            moduleTransitionText = `\n\n🎉🎉 **Congratulations — Module ${moduleIndex + 1} Complete!** You crushed it! 💪\n\nReady for the next chapter? Let's jump into **Module ${nextModIdx + 1}: ${nextModTitle}**!\n\n`;
+            moduleTransitionText = `\n\nLet's start with Module ${nextModIdx + 1}! 🎉`;
           }
 
-          const currentLessonContent =
-            modulesList[moduleIndex]?.submodules[lessonIndex]?.content || "";
-          const shortenedFact = extractShortenedFact(currentLessonContent);
+          const nextLessonContent = modulesList[nextModIdx]?.submodules[nextLesIdx]?.content || "";
+          const { lesson: nextLesson, funFact: nextFunFact } = parseLesson(nextLessonContent);
 
           const nextQData = await apiPost("/api/generate-question", {
             topic,
@@ -727,9 +779,11 @@ export default function App() {
             setIsLoading(false);
             return;
           }
-          const nextQText = formatQuestionText(nextQData);
 
-          const answerText = `${headerStatus}${moduleTransitionText}\n\n${getFactIntro()} ${shortenedFact}\n\n${getPlayfulTransition()}\n\n${nextQText}`;
+          const feedbackPart = `${headerStatus}${moduleTransitionText}`;
+          const lessonPart = assembleLessonBlock(nextLesson, nextFunFact, nextQData);
+
+          const answerText = `${feedbackPart}\n\n${lessonPart}`;
 
           patchActive({
             moduleIndex: nextModIdx,
