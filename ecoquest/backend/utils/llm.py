@@ -21,7 +21,7 @@ QUESTION_SYSTEM_PROMPT = """You are a quiz and mini-game generator for EcoQuest.
 Given the provided lesson content, generate ONE question or mini-game challenge.
 
 CRITICAL SELECTION RULE:
-You MUST pick randomly and evenly across all 8 available game formats. Do not bias toward multiple choice. Every single game format has an equal chance of being selected.
+You MUST pick randomly and evenly across all 4 available game formats. Do not bias toward multiple choice. Every single game format has an equal chance of being selected.
 
 CRITICAL CONTENT RULES:
 1. The question, options, and correct answers MUST be derived ONLY and directly from the provided text.
@@ -41,7 +41,7 @@ AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
   -> Set "options": ["True", "False"]
   -> Set "correct_answer": "True" or "False"
 
-- "fill_in_blank": A sentence directly from or based on the text with a critical keyword replaced by blank spaces (e.g., "______").
+- "fill_in_blank": A sentence directly from or based on the text with a single critical keyword replaced by 6 dashes (e.g., "______").
   -> Set "options": []
   -> Set "correct_answer": The exact missing word or short phrase.
 
