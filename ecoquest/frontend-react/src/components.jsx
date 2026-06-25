@@ -128,3 +128,75 @@ export function ChatSidebar({
     </aside>
   );
 }
+
+export function MessageList({
+  activeId,
+  chatHistory,
+  isLoading,
+  awaitingHintChoice,
+  currentQ,
+  onHintChoice,
+  onAnswerChoice,
+}) {
+  return (
+    <div className="message-list">
+      {chatHistory.map((msg, idx) => (
+        <div key={`${activeId}-${idx}`} className={`message-row ${msg.role}`}>
+          {msg.role === "assistant" && (
+            <div className="message-avatar assistant">
+              <Icon name="smart_toy" size={18} filled />
+            </div>
+          )}
+          <div className="message-stack">
+            <span className="message-sender">{msg.role === "assistant" ? "EcoQuest" : "You"}</span>
+            <div className={`message-bubble ${msg.role}`}>
+              <MessageContent text={msg.content} />
+              {msg.role === "assistant" && awaitingHintChoice && idx === chatHistory.length - 1 && (
+              <div className="hint-choice-actions">
+                <button type="button" onClick={() => onHintChoice("reexplain")} className="hint-choice-btn">
+                  <span aria-hidden="true">🧠</span>
+                  <span>Re-explain</span>
+                </button>
+                <button type="button" onClick={() => onHintChoice("go back to current question")} className="hint-choice-btn secondary">
+                  <span aria-hidden="true">🎯</span>
+                  <span>Current question</span>
+                </button>
+              </div>
+            )}
+            {msg.role === "assistant" && !awaitingHintChoice && idx === chatHistory.length - 1 &&
+              currentQ && ["multiple_choice", "true_false"].includes(currentQ.type) && (
+                <div className={`answer-choice-actions ${currentQ.type === "true_false" ? "two" : ""}`}>
+                  {currentQ.options.map((option) => (
+                    <button type="button" key={option} onClick={() => onAnswerChoice(option)} className="answer-choice-btn">
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          {msg.role === "user" && (
+            <div className="message-avatar user">
+              <Icon name="person" size={18} />
+            </div>
+          )}
+        </div>
+      ))}
+
+      {isLoading && (
+        <div className="message-row assistant">
+          <div className="message-avatar assistant">
+            <Icon name="smart_toy" size={18} filled />
+          </div>
+          <div className="message-stack">
+            <span className="message-sender">EcoQuest</span>
+            <div className="message-bubble assistant thinking">
+              <span className="typing-label">Thinking</span>
+              <span className="typing-dots inline"><span /><span /><span /></span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

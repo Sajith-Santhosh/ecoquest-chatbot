@@ -41,6 +41,12 @@ class LogRequest(BaseModel):
 class ComparisonRequest(BaseModel):
     user_text: str
 
+class HintRequest(BaseModel):
+    topic: str
+    module_index: int = 0
+    lesson_index: int = 0
+    user_text: str
+
 # --- Helper Function ---
 def load_knowledge_base(topic: str):
     """Loads the specific JSON knowledge base based on the chosen topic."""
@@ -139,3 +145,20 @@ def api_generate_comparison(req: ComparisonRequest):
             "comparison": "I couldn't generate the comparison right now. Please try again.",
             "success": False
         }
+    
+@app.post("/api/generate-hint")
+def api_generate_hint(req: HintRequest):
+    """Re-explains the current lesson and creates a simplified follow-up question."""
+    from utils.llm import generate_hint_response
+    course = load_knowledge_base(req.topic)
+    modules = course.get("modules", [])
+
+    try:
+        current_module = modules[req.module_index]
+        submodules = current_module.get("submodules", [])
+        current_lesson = submodules[req.lesson_index]
+        content = current_lesson["content"]
+    except IndexError:
+        raise HTTPException(status_code=400, detail="Topic completed or invalid index position.")
+
+    return {"hint": generate_hint_response(content, req.user_text), "success": True}

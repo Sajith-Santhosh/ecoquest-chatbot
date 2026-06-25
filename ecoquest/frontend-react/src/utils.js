@@ -169,9 +169,6 @@ export const formatQuestionText = (qData) => {
   if (!qData || typeof qData.question !== "string") return "";
 
   let text = qData.question;
-  if (Array.isArray(qData.options) && qData.options.length > 0) {
-    text += "\n\n" + qData.options.join("\n");
-  }
 
   if (qData.type === "error" || text.includes("taking a quick nap")) {
     text += "\n\n*(Type **retry** to attempt generating this question again!)*";

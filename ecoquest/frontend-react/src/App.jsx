@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Icon, MessageContent, ChatSidebar } from "./components";
+import { Icon, MessageList, ChatSidebar } from "./components";
 import {
   SESSIONS_KEY,
   ACTIVE_KEY,
@@ -56,8 +56,15 @@ export default function App() {
     [sessions, activeId]
   );
 
-  const { chatHistory, topic, moduleIndex, lessonIndex, currentQ, awaitingResetChoice } =
-    active;
+ const {
+    chatHistory,
+    topic,
+    moduleIndex,
+    lessonIndex,
+    currentQ,
+    awaitingResetChoice,
+    awaitingHintChoice,
+  } = active;
 
   // Fire-and-forget log to backend
   const logMessage = (role, content, customTopic = active.topic) => {
@@ -325,6 +332,58 @@ export default function App() {
         return;
       }
 
+      // Awaiting hint choice
+      if (awaitingHintChoice && topic) {
+        const wantsReexplain = /\b(re\s*explain|reexplain|explain|again|detail|details|1)\b/i.test(userMessage);
+        const wantsQuestion = /\b(question|challenge|current|back|go back|2)\b/i.test(userMessage);
+
+        if (wantsQuestion) {
+          const qText = formatQuestionText(currentQ);
+          reply(`Welcome back to the current challenge 🎯\n\n${qText}`, { awaitingHintChoice: false, currentQ });
+          setIsLoading(false);
+          return;
+        }
+
+        if (wantsReexplain) {
+          try {
+            const hintRes = await apiPost("/api/generate-hint", {
+              topic,
+              module_index: moduleIndex,
+              lesson_index: lessonIndex,
+              user_text: `${userMessage} — please explain it differently from the previous explanation.`,
+            });
+
+            reply(
+              `${hintRes.hint || "I couldn't generate a re-explanation right now."}\n\nNeed another pass, or ready for the challenge?`,
+              { awaitingHintChoice: true, currentQ }
+            );
+          } catch {
+            reply("I couldn't generate a re-explanation right now. Please try again in a moment.", { awaitingHintChoice: true, currentQ });
+          }
+          setIsLoading(false);
+          return;
+        }
+
+        reply(
+          "Please choose one: **Re-explain** or **Go back to current question**.",
+          { awaitingHintChoice: true, currentQ }
+        );
+        setIsLoading(false);
+        return;
+      }
+
+      
+      // ── Hint request ───────────────────────────────────────────────────────
+      if (intent.is_hint_request && topic) {
+        reply(
+          "No worries — we can slow down 🌱\n\nWould you like me to re-explain this lesson, or should we go back to the current challenge?",
+          { awaitingHintChoice: true, currentQ }
+        );
+        setIsLoading(false);
+        return;
+      }
+
+    
       // ── Reset intent ──────────────────────────────────────────────────────
       if (intent.is_reset_intent && topic) {
         patchActive({ awaitingResetChoice: true });
@@ -647,43 +706,15 @@ export default function App() {
               </div>
             )}
 
-            <div className="message-list">
-              {(!topic && chatHistory.length <= 1 ? [] : chatHistory).map((msg, idx) => (
-                <div key={`${activeId}-${idx}`} className={`message-row ${msg.role}`}>
-                  {msg.role === "assistant" && (
-                    <div className="message-avatar assistant">
-                      <Icon name="smart_toy" size={18} filled />
-                    </div>
-                  )}
-                  <div className="message-stack">
-                    <span className="message-sender">{msg.role === "assistant" ? "EcoQuest" : "You"}</span>
-                    <div className={`message-bubble ${msg.role}`}>
-                      <MessageContent text={msg.content} />
-                    </div>
-                  </div>
-                  {msg.role === "user" && (
-                    <div className="message-avatar user">
-                      <Icon name="person" size={18} />
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {isLoading && (
-                <div className="message-row assistant">
-                  <div className="message-avatar assistant">
-                    <Icon name="smart_toy" size={18} filled />
-                  </div>
-                  <div className="message-stack">
-                    <span className="message-sender">EcoQuest</span>
-                    <div className="message-bubble assistant thinking">
-                      <span className="typing-label">Thinking</span>
-                      <span className="typing-dots inline"><span /><span /><span /></span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+           <MessageList
+              activeId={activeId}
+              chatHistory={!topic && chatHistory.length <= 1 ? [] : chatHistory}
+              isLoading={isLoading}
+              awaitingHintChoice={awaitingHintChoice}
+              currentQ={currentQ}
+              onHintChoice={sendMessage}
+              onAnswerChoice={sendMessage}
+            />
             <div ref={messagesEndRef} />
           </div>
         </section>

@@ -199,28 +199,6 @@ def evaluate_answer(question: str, correct_answer: str, user_answer: str) -> dic
             "feedback": "Looks like our chatbot LLM API is taking a quick nap or dropped the connection. 💤"
         }
     
-def generate_comparison(user_text: str) -> str:
-    try:
-        response = client.chat.completions.create(
-            model=MODEL,
-            max_tokens=200,
-            temperature=0.6,
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "You are an expert environmental educator. "
-                        "Explain differences between energy sources in a simple, clear 2–3 sentence format. "
-                        "Focus only on the comparison asked."
-                    )
-                },
-                {"role": "user", "content": user_text}
-            ]
-        )
-        return response.choices[0].message.content.strip()
-    except Exception:
-        return "I couldn’t generate the comparison right now."
-    
 def generate_comparison(user_text: str) -> str:  # ← Returns STRING
     """Generates a comparison between energy sources."""
     try:
@@ -250,3 +228,35 @@ def generate_comparison(user_text: str) -> str:  # ← Returns STRING
             
     except Exception:
         return "I couldn't generate the comparison right now."
+    
+def generate_hint_response(content: str, user_text: str) -> str:
+    """Generates a beginner-friendly hint and simplified question."""
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            max_tokens=350,
+            temperature=0.7,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a friendly EcoQuest tutor. "
+                        "The user asked to re-explain a lesson. Use only the lesson text. "
+                        "Explain it differently from before, in a detailed beginner-friendly way using 4-5 short lines. "
+                        "Format it beautifully with spacing and light emojis. Add one casual fun fact from the lesson. "
+                        "Do not ask a quiz question, do not give an answer hint, and do not include JSON or object formatting."
+                    )
+                },
+                {"role": "user", "content": f"User request: {user_text}\n\nLesson content:\n{content}"}
+            ]
+        )
+        result = response.choices[0].message.content.strip()
+
+        # Make sure it's a string, not an object
+        if isinstance(result, str):
+            return result
+        else:
+            return str(result)
+
+    except Exception:
+        return "I couldn't generate a hint right now."
