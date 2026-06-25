@@ -1,527 +1,167 @@
 {
-  "topic": "geothermal",
-  "topic_label": "Geothermal Energy 🔥",
-  "description": "A complete beginner's learning path through geothermal energy — from the planet's internal heat to the technologies that tap into it for clean, constant power.",
+  "topic": "geothermal_energy",
+  "topic_label": "Geothermal Energy",
+  "description": "Geothermal energy is heat generated within Earth that can be harvested for heating, cooling, and electricity generation.",
   "modules": [
     {
-      "module_id": "geothermal_m1",
-      "module_title": "What is Geothermal Energy?",
-      "module_intro": "Let's start by understanding where geothermal energy comes from and why it's such a unique renewable resource.",
+      "module_id": "M1",
+      "module_title": "Introduction to Geothermal Energy",
+      "module_intro": "Learn what geothermal energy is, where it comes from, and why it is considered a renewable resource.",
       "submodules": [
         {
-          "id": "geothermal_m1_s1",
-          "title": "Defining Geothermal Energy",
-          "content": "Geothermal energy is thermal energy extracted from the Earth's crust. It combines energy from the formation of the planet and from radioactive decay of naturally occurring isotopes deep underground. The term comes from ancient Greek roots: 'geo' meaning Earth and 'thermos' meaning hot. Unlike solar and wind energy which come from external sources, geothermal energy is generated and stored deep within our planet, making it a truly unique renewable resource available 24/7.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Comprehensive overview" }
-          ]
+          "id": "M1L1",
+          "title": "What Is Geothermal Energy?",
+          "content": "Geothermal energy is heat that is generated within Earth. The term combines the Greek words for earth and heat. It is a renewable resource that can be harvested for human use."
         },
         {
-          "id": "geothermal_m1_s2",
-          "title": "The Earth's Internal Heat Sources",
-          "content": "The Earth possesses an enormous internal heat content of 10³¹ joules. About 20 percent of this energy is residual heat left over from the formation of the planet, while the remaining energy comes from radioactive decay of naturally occurring isotopes such as thorium, uranium, and potassium in the Earth's interior. This radioactive decay continuously generates heat that has been flowing outward toward the surface for billions of years. Scientists estimate that the Earth's internal thermal energy flows to the surface by conduction at a rate of 44.2 terawatts, which is replenished by radioactive decay at a rate of 30 terawatts — far exceeding humanity's current energy consumption.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Internal heat sources" }
-          ]
+          "id": "M1L2",
+          "title": "Why Geothermal Energy Is Renewable",
+          "content": "Earth continuously emits heat from its interior. This heat has been produced for billions of years and will continue into the future. Because the source is constantly available, geothermal energy is considered renewable."
         },
         {
-          "id": "geothermal_m1_s3",
-          "title": "Geothermal Gradient and Heat Distribution",
-          "content": "Temperature increases as you go deeper into the Earth, following what geologists call the geothermal gradient. In most parts of the world, temperature increases about 25 to 30 degrees Celsius for every kilometre of depth — this rate is much higher near tectonic plate boundaries where the crust is thinner and geological activity is intense. The conductive heat flux through the Earth's crust averages 0.1 megawatt per square kilometre globally, but can be 10 to 100 times higher in geothermal hotspots. At the core-mantle boundary, temperatures can reach over 4,000 degrees Celsius — hotter than the surface of the Sun.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Temperature gradients" }
-          ]
+          "id": "M1L3",
+          "title": "Earth's Core and Internal Heat",
+          "content": "Earth’s core is the hottest part of the planet and lies about 2,900 kilometers below the surface. Heat from the core radiates outward and warms rocks, water, gas, and other geological materials."
         },
         {
-          "id": "geothermal_m1_s4",
-          "title": "Geothermal Energy Compared to Other Renewables",
-          "content": "Geothermal energy has distinct advantages compared to solar and wind. Unlike these intermittent sources, geothermal power plants produce electricity at a constant rate regardless of weather conditions, time of day, or season. Geothermal also has a much higher capacity factor — typically 70-90 percent compared to 15-25 percent for solar and 35-45 percent for wind. This means a given geothermal installation generates far more electricity per unit of installed capacity. However, geothermal is site-dependent — it requires specific geographic conditions near tectonic plate boundaries or areas with high heat flux. This geographic limitation means geothermal cannot be deployed everywhere, unlike solar and wind.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Comparison with renewables" }
-          ]
-        },
-        {
-          "id": "geothermal_m1_s5",
-          "title": "Global Geothermal Capacity and Statistics",
-          "content": "As of 2025, 16 gigawatts of geothermal power capacity was available worldwide, representing less than 1 percent of global renewable energy capacity. However, geothermal provides far more energy than these capacity numbers suggest because of its high capacity factor. An additional 28 gigawatts of geothermal heat is used for district heating, space heating, spas, industrial processes, desalination, and agricultural applications. Geothermal energy supplies a significant share of electrical power in several countries: Iceland generates 26.8 percent of its electricity from geothermal, Kenya produces 33.7 percent, New Zealand 14.3 percent, and the Philippines 21.0 percent, demonstrating geothermal's importance in regions with suitable resources.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Global capacity statistics" }
-          ]
-        },
-        {
-          "id": "geothermal_m1_s6",
-          "title": "Ancient History — Humans Have Used Geothermal Energy for Millennia",
-          "content": "Geothermal heating is far older than people realize. Hot springs have been used for bathing since at least Paleolithic times. The oldest known spa is located at the Huaqing Chi palace in China, built during the Qin dynasty in the 3rd century BC. In the first century CE, Romans conquered Aquae Sulis (modern Bath, Somerset, England) and used hot springs to supply public baths and underfloor heating — the admission fees probably represent the first commercial use of geothermal energy. The world's oldest geothermal district heating system, located in Chaudes-Aigues, France, has been operating continuously since the 15th century. Geysers were used to heat greenhouses in Iceland and Tuscany in the 1930s, and geothermal heating systems in Iceland have supplied homes since 1943.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Ancient uses of geothermal" }
-          ]
-        },
-        {
-          "id": "geothermal_m1_s7",
-          "title": "Modern Geothermal Power — From 1904 to Today",
-          "content": "Modern geothermal electricity generation began in the early 20th century. In 1904, Prince Piero Ginori Conti tested the first geothermal power generator at the Larderello steam field in Italy, successfully lighting four light bulbs. In 1911, the world's first commercial geothermal power plant was built there and remained the only industrial geothermal producer until New Zealand built a plant in 1958. In 1960, Pacific Gas and Electric began operation of the first US geothermal power plant at The Geysers in California. A major breakthrough came in 1967 when the USSR first demonstrated binary cycle technology, which was later introduced to the US in 1981, enabling use of lower-temperature geothermal resources. By 2006, a binary cycle plant in Chena Hot Springs, Alaska, came online producing electricity from a record-low temperature of only 57 degrees Celsius.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "20th century history" }
-          ]
-        },
-        {
-          "id": "geothermal_m1_s8",
-          "title": "Cost Reduction and Future Potential",
-          "content": "The cost of generating geothermal power decreased by 25 percent during the 1980s and 1990s, and technological advances have continued to reduce costs and expand the amount of viable resources. In 2021, the US Department of Energy estimated that power from a newly built geothermal plant costs about $0.05 per kilowatt-hour — making it one of the most cost-competitive renewable sources available. The dramatic cost reductions have resulted from improved drilling technology, better reservoir characterization, and more efficient power generation equipment. Enhanced geothermal systems (EGS) technology promises to expand geothermal development to many more locations by creating artificial reservoirs in hot rock formations, potentially enabling geothermal deployment across much of the world.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Cost trends" }
-          ]
-        },
-        {
-          "id": "geothermal_m1_s9",
-          "title": "Geothermal Resource Distribution and Potential",
-          "content": "Geothermal resources are concentrated near tectonic plate boundaries where the crust is thinner and geological activity brings heat closer to the surface. Ring of Fire regions in the Pacific, the East African Rift, and mid-oceanic ridges have the greatest geothermal potential. However, 2010 estimates of global potential for electricity generation vary widely from 0.035 to 2 terawatts, depending on assumptions about drilling depth and technology. Upper estimates assume wells as deep as 10 kilometres, although 20th-century wells rarely reached 3 kilometres depth. Such deep wells are common in the petroleum industry, suggesting that deeper geothermal drilling is technically feasible with proper investment and technology development.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Resource distribution" }
-          ]
-        },
-        {
-          "id": "geothermal_m1_s10",
-          "title": "Why Geothermal Energy Matters for Our Energy Future",
-          "content": "Geothermal energy is crucial for the global energy transition because it provides reliable, constant baseload power without greenhouse gas emissions — solving challenges that other renewables cannot address alone. Wind and solar are intermittent, but geothermal generates electricity 24/7, making it ideal for balancing variable renewable sources. Geothermal resources theoretically are more than adequate to supply humanity's energy needs indefinitely. Unlike fossil fuels, geothermal does not depend on depleting reserves or fuel supply chains. As technology improves and costs continue to decline, geothermal is positioned to become an increasingly important part of the global energy mix, particularly in regions with suitable geothermal resources where it can provide a foundation of clean, reliable power.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Energy importance" }
-          ]
+          "id": "M1L4",
+          "title": "Radioactive Decay and Heat Production",
+          "content": "Most of Earth’s heat is generated by the decay of radioactive isotopes such as potassium-40 and thorium-232. This ongoing process releases large amounts of energy and maintains extreme temperatures in the core."
         }
       ]
     },
     {
-      "module_id": "geothermal_m2",
-      "module_title": "The Science Behind Geothermal Energy",
-      "module_intro": "Now let's explore the physics that makes geothermal energy work, from heat sources to how heat reaches the surface.",
+      "module_id": "M2",
+      "module_title": "Heat Beneath the Surface",
+      "module_intro": "Explore how geothermal heat moves through Earth and creates natural geothermal features.",
       "submodules": [
         {
-          "id": "geothermal_m2_s1",
-          "title": "Radioactive Decay — The Long-Term Heat Engine",
-          "content": "A significant portion of geothermal energy comes from radioactive decay of elements like uranium, thorium, and potassium in the Earth's mantle and crust. These radioactive atoms spontaneously decay, releasing energy in the form of heat. This process has been occurring for billions of years and will continue for billions more, making radioactive decay a virtually perpetual energy source for the planet. Thorium is particularly abundant in some crustal rocks — for example, a 5,275-meter-deep borehole at the United Downs Deep Geothermal Power Project in Cornwall, England, found granite with very high thorium content whose radioactive decay is believed to power the exceptionally high temperatures found at that location. The continuous radioactive heat generation means geothermal energy is truly inexhaustible on human timescales.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Radioactive heat sources" }
-          ]
+          "id": "M2L1",
+          "title": "The Geothermal Gradient",
+          "content": "Earth’s temperature increases with depth. This gradual increase is called the geothermal gradient. In many parts of the world, the temperature rises about 25°C for every kilometer below the surface."
         },
         {
-          "id": "geothermal_m2_s2",
-          "title": "Planetary Residual Heat — Cooling From the Core",
-          "content": "About 20 percent of Earth's internal heat is residual heat from the planet's formation about 4.5 billion years ago. When Earth formed, gravitational compression and collision of countless celestial bodies generated enormous heat. The planet's interior has been slowly cooling since then through heat conduction toward the surface. This residual heat, combined with continuous heat generation from radioactive decay, maintains the Earth's internal temperature at levels sufficient to melt rock in the mantle and keep the core at extreme temperatures. Mantle convection — the upward movement of hot material — carries some of this heat from the deep interior toward the surface. The combination of residual heat and radioactive heat generation ensures that geothermal energy will remain available for millions of years.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Residual planetary heat" }
-          ]
+          "id": "M2L2",
+          "title": "Magma and Underground Heat",
+          "content": "When underground rock reaches very high temperatures, it can become magma. Magma exists in the mantle and lower crust and transfers heat to nearby geological formations."
         },
         {
-          "id": "geothermal_m2_s3",
-          "title": "Convection and Conduction — Heat Transport Mechanisms",
-          "content": "Heat travels from the Earth's interior toward the surface through two main mechanisms: conduction and convection. Conduction is the direct transfer of heat through rock, occurring as hot material transfers energy to adjacent cooler material. The conductive heat flux averages 0.1 megawatt per square kilometre across the Earth's crust. Convection involves physical movement of hot material upward and cooler material downward, transporting heat much more efficiently than conduction alone. In the mantle, convection currents continuously circulate material, with hot rock rising from deeper layers and cooler rock sinking. Near the surface, hot water and steam can convect through fractures and permeable layers, rapidly transporting heat to locations accessible for human use. The combination of conduction and convection creates the geothermal resources that can be exploited.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Heat transport" }
-          ]
+          "id": "M2L3",
+          "title": "Natural Geothermal Features",
+          "content": "Geothermal energy appears naturally through geysers, hot springs, steam vents, hydrothermal vents, and mud pots. These features release heat stored beneath Earth’s surface."
         },
         {
-          "id": "geothermal_m2_s4",
-          "title": "Hydrothermal Reservoirs — Water as a Heat Carrier",
-          "content": "Hydrothermal reservoirs form when water seeps into the ground, comes into contact with hot rock, and heats up. Hot water and steam in hydrothermal systems can reach temperatures exceeding 300 degrees Celsius. These hot fluids are far more useful for power generation than hot dry rock alone because water is an excellent heat transfer medium and can be pumped to the surface. Hydrothermal reservoirs are typically found in areas with high geothermal gradients near volcanoes, mid-ocean ridges, or rift zones. The hottest, most productive hydrothermal systems are vapor-dominated, containing primarily superheated steam, while most are liquid-dominated, containing primarily hot water with dissolved minerals. The quality and temperature of the hydrothermal fluid determines how efficiently electricity can be generated and whether the resource is economically viable.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Hydrothermal systems" }
-          ]
-        },
-        {
-          "id": "geothermal_m2_s5",
-          "title": "Vapor-Dominated vs Liquid-Dominated Systems",
-          "content": "Geothermal systems are classified by the state of the working fluid: vapor-dominated or liquid-dominated. Vapor-dominated systems contain primarily superheated steam at temperatures between 240 and 300 degrees Celsius. These are ideal for electricity generation because the steam can be used directly to drive turbines. Famous vapor-dominated fields include Larderello in Italy and The Geysers in California. Liquid-dominated systems are far more common and contain primarily hot water at temperatures exceeding 200 degrees Celsius. Flash plants are typically used with liquid-dominated systems — steam is separated from liquid using cyclone separators, and the steam drives generators while the separated liquid is returned down the well for reheating. As of 2013, the largest liquid-dominated system was Cerro Prieto in Mexico, generating 750 megawatts from temperatures reaching 350 degrees Celsius.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "System types" }
-          ]
-        },
-        {
-          "id": "geothermal_m2_s6",
-          "title": "Binary Cycle Technology — Unlocking Low-Temperature Resources",
-          "content": "Binary cycle power plants represent a major breakthrough in geothermal technology because they allow use of lower-temperature geothermal resources. In a binary cycle system, hot geothermal fluid heats a secondary working fluid (such as isobutane or pentane) that has a lower boiling point than water. The secondary fluid boils at lower temperatures and higher vapor pressures, allowing it to efficiently drive turbines. The geothermal fluid can then be reinjected into the reservoir to maintain pressure and production. Binary cycle technology was first demonstrated in the USSR in 1967 and introduced to the United States in 1981. This technology enables geothermal development in many more locations — for example, the Chena Hot Springs plant in Alaska generates electricity from geothermal fluid at only 57 degrees Celsius, the lowest temperature ever used for commercial geothermal power generation.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Binary cycle systems" }
-          ]
-        },
-        {
-          "id": "geothermal_m2_s7",
-          "title": "Enhanced Geothermal Systems (EGS) — Creating Artificial Reservoirs",
-          "content": "Enhanced Geothermal Systems (EGS) or engineered geothermal systems represent a transformative technology for expanding geothermal development. EGS works by drilling into hot crystalline bedrock, hydraulically fracturing the rock to create an artificial reservoir, and pumping water through the fractured zone to extract heat. The heated water is then used for power generation or direct heating. EGS enables geothermal development in locations with hot rock but without natural hydrothermal systems, greatly expanding potential resources across the globe. Demonstration projects are operational in Germany and France, while earlier efforts in Basel, Switzerland, were halted after inducing small earthquakes. Other EGS projects are under development in Australia, the United Kingdom, and the United States. EGS technology promises to make geothermal a viable renewable energy source in most regions worldwide.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Enhanced geothermal systems" }
-          ]
-        },
-        {
-          "id": "geothermal_m2_s8",
-          "title": "Geothermal Heating and Heat Pumps — Direct Use Applications",
-          "content": "Beyond electricity generation, geothermal energy is extensively used for direct heating applications. Geothermal heating uses hot water from geothermal sources to heat buildings and water for human use — this application dates back to Paleolithic times. Approximately 70 countries made direct use of 270 petajoules of geothermal heating in 2004, and as of 2007, 28 gigawatts of geothermal heating capacity satisfied 0.07 percent of global primary energy consumption. Ground source heat pumps are another important application — these systems extract heat from ground that, even below 6 metres depth, maintains a consistent temperature equal to the mean annual air temperature. Heat pumps can extract and concentrate this heat for space heating or water heating in homes and buildings, providing highly efficient heating without any combustion.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Direct use and heat pumps" }
-          ]
-        },
-        {
-          "id": "geothermal_m2_s9",
-          "title": "Efficiency and Capacity Factors — Why Geothermal is Reliable",
-          "content": "Geothermal power plants have among the highest capacity factors of any electricity generation technology — typically 70 to 90 percent. This means geothermal plants generate electricity about 70-90 percent of the hours in a year, compared to 25-35 percent for solar and 35-45 percent for wind. The high capacity factor results from the constant availability of geothermal heat regardless of weather, season, or time of day. Thermal efficiency of geothermal electricity generation is typically 10-15 percent — lower than fossil fuel plants because the temperature difference between the heat source and the cooling reservoir is smaller. However, the constant availability compensates: a smaller geothermal installation generates far more total electricity than a similarly sized solar or wind system. The reliability and high capacity factor make geothermal invaluable for providing baseload power.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Efficiency metrics" }
-          ]
-        },
-        {
-          "id": "geothermal_m2_s10",
-          "title": "Reinjection and Sustainability — Maintaining Resources",
-          "content": "A critical aspect of modern geothermal operations is the reinjection of cooled geothermal fluid back into the reservoir. After heat is extracted for power generation or direct use, the cooled water is reinjected through wells deep underground, where it reheats and circulates again. Reinjection serves multiple purposes: it maintains reservoir pressure to sustain production, it replenishes the working fluid without depleting groundwater supplies, and it reduces environmental impacts from thermal pollution. Sustainable management of geothermal resources requires understanding local hydrology and carefully monitoring production and injection rates. When properly managed, geothermal systems can operate indefinitely — heat is continuously generated in the Earth's interior, and reinjection maintains the working fluid circulation. Studies show that well-managed geothermal systems can sustain production for 100-300 years or longer.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Sustainability and reinjection" }
-          ]
+          "id": "M2L4",
+          "title": "Geothermal Resources Around the World",
+          "content": "Different regions have different geothermal conditions. Iceland has abundant and accessible geothermal water, while other countries often need deeper drilling to access geothermal resources."
         }
       ]
     },
     {
-      "module_id": "geothermal_m3",
-      "module_title": "Geothermal Technologies and System Types",
-      "module_intro": "Let's explore the different technological approaches to extracting and using geothermal energy.",
+      "module_id": "M3",
+      "module_title": "Heating and Cooling Applications",
+      "module_intro": "Learn how geothermal energy can be used directly for heating, cooling, and everyday human activities.",
       "submodules": [
         {
-          "id": "geothermal_m3_s1",
-          "title": "Dry Steam Plants — The Simplest Systems",
-          "content": "Dry steam power plants are the simplest and most direct approach to geothermal electricity generation. These plants are located at vapor-dominated geothermal fields where naturally occurring steam reaches the surface. The steam is piped directly to turbines that drive generators, producing electricity. After passing through the turbine, the steam is condensed back to water and reinjected into the reservoir. Larderello in Italy and The Geysers in California are famous dry steam fields. The main advantage of dry steam plants is their simplicity and low operating costs — minimal equipment is needed to convert the steam to electricity. However, dry steam resources are rare and geographically limited. Most of the world's geothermal resources are liquid-dominated, not vapor-dominated, so dry steam technology is not applicable in most locations.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Dry steam plants" }
-          ]
+          "id": "M3L1",
+          "title": "Low-Temperature Geothermal Energy",
+          "content": "Low-temperature geothermal energy comes from underground heat sources of about 150°C or less. It is commonly used for heating homes, greenhouses, fisheries, and industrial facilities."
         },
         {
-          "id": "geothermal_m3_s2",
-          "title": "Flash Steam Plants — Most Common Geothermal Technology",
-          "content": "Flash steam plants are the most common type of geothermal power plant and are used at liquid-dominated geothermal fields. Hot geothermal liquid at temperatures above 200 degrees Celsius is brought to the surface through production wells. As the pressure decreases during ascent, some of the liquid flashes (rapidly evaporates) into steam. The steam is separated from the remaining liquid using cyclone separators and used to drive turbines. The separated liquid is either used for district heating or reinjected into the reservoir for reheating. Flash plants have two main advantages: they can operate at higher efficiency than binary plants due to higher temperature differences, and they use the natural phase change of water to generate steam without additional chemicals. Most wells in liquid-dominated systems generate 2-10 megawatts of electricity. These plants represent the current standard for geothermal electricity generation.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Flash steam plants" }
-          ]
+          "id": "M3L2",
+          "title": "Historical Uses of Geothermal Heat",
+          "content": "People have used geothermal heat for thousands of years. Hot springs provided places for healing, bathing, cooking, and comfort in cultures across North America, China, England, and France."
         },
         {
-          "id": "geothermal_m3_s3",
-          "title": "Binary Cycle Plants — Expanding Geothermal Potential",
-          "content": "Binary cycle geothermal plants use a secondary working fluid to transfer heat from geothermal fluid to a power generation cycle. Hot geothermal fluid heats a volatile working fluid such as isobutane or pentane in a heat exchanger. The heated working fluid evaporates at lower temperatures and higher pressures than water, driving turbines effectively. After passing through the turbine, the working fluid is condensed and the cycle repeats. Importantly, the geothermal fluid itself never contacts the turbine — it remains in closed contact with the heat exchanger. This eliminates corrosion and scaling problems that plague direct steam systems and allows the geothermal fluid to be reinjected completely. Binary plants can operate at lower temperatures — as low as 57 degrees Celsius — making them applicable to many more geothermal resources worldwide. While binary plants have slightly lower efficiency than flash plants at high temperatures, their broader applicability more than compensates.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Binary cycle technology" }
-          ]
+          "id": "M3L3",
+          "title": "Co-Produced Geothermal Energy",
+          "content": "Co-produced geothermal energy uses hot water that is generated as a byproduct of oil and gas wells. The heat from this water can be used to generate additional electricity."
         },
         {
-          "id": "geothermal_m3_s4",
-          "title": "Enhanced Geothermal Systems (EGS) — Creating New Resources",
-          "content": "Enhanced Geothermal Systems (EGS) or engineered geothermal systems create artificial geothermal reservoirs in hot crystalline bedrock. Demonstration EGS projects are operational in Landau-Pfalz, Germany and Soultz-sous-Forêts, France. The EGS approach works by: drilling wells deep into hot rock, hydraulically fracturing the rock using high-pressure water injection to create or enhance fracture networks, and pumping water through the fractures to extract heat. The heated water is brought to the surface for power generation or direct use, then reinjected to maintain circulation. EGS is revolutionary because it decouples geothermal development from specific high-temperature locations, potentially enabling geothermal resources in many more regions globally. However, EGS remains under development — concerns exist about induced seismicity (earthquake triggering), and costs remain higher than conventional geothermal. With continued technological advancement and cost reduction, EGS could transform geothermal from a regionally limited resource to a globally deployable energy source.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Enhanced geothermal systems" }
-          ]
-        },
-        {
-          "id": "geothermal_m3_s5",
-          "title": "Closed-Loop Geothermal Systems — Innovative Approaches",
-          "content": "Closed-loop geothermal systems represent emerging technology that circulates a working fluid through fractured rock without relying on naturally occurring geothermal fluids. These systems pump a proprietary fluid (often different from water) through an injection well, through fractured rock, and back to the surface through a production well. The circulation is entirely within a closed loop — no geothermal fluid is extracted or requires reinjection. Closed-loop systems can operate in locations with hot rock even if no natural permeability exists. Recent research has investigated using carbon dioxide (CO2) as a working fluid in closed-loop systems, with potential advantages including CO2 storage and enhanced fracture creation. Although closed-loop systems remain largely in research and early demonstration stages, they show promise for dramatically expanding the geographic potential of geothermal energy and potentially providing carbon sequestration benefits.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Closed-loop systems" }
-          ]
-        },
-        {
-          "id": "geothermal_m3_s6",
-          "title": "Direct Use Applications — Heating and Agriculture",
-          "content": "Beyond electricity generation, geothermal heat is used directly for heating buildings, water, agricultural processes, industrial applications, desalination, and spas. Iceland supplies heat to 90 percent of its buildings from geothermal sources, demonstrating the potential of geothermal district heating systems. Geothermal water can heat greenhouses year-round, enabling agriculture in cold climates. Industrial processes requiring sustained heat — such as food processing, pulp and paper production, and mineral processing — can use geothermal heat directly, avoiding the inefficiency of electricity conversion. Desalination plants can use geothermal heat to evaporate seawater and produce fresh water. Spas and bathing facilities benefit from naturally warm water. Direct use applications are highly efficient because heat transfer requires no electricity generation step — the thermal energy flows directly from source to application. These direct applications can provide economic value even where geothermal resources are too limited or cool for electricity generation.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Direct use applications" }
-          ]
-        },
-        {
-          "id": "geothermal_m3_s7",
-          "title": "District Heating Systems — Distributing Geothermal Heat",
-          "content": "Geothermal district heating systems distribute hot water from geothermal sources through insulated pipes to multiple buildings for space heating and hot water supply. Reykjavik, Iceland has the world's largest geothermal district heating system, supplying heat to most of the city's buildings. Chaudes-Aigues, France operates the world's oldest district heating system, continuously supplied by geothermal heat since the 15th century. District heating systems reduce the need for individual boilers or heating systems in buildings, improving overall efficiency and lowering costs. The insulation in distribution pipes minimizes heat loss, and the systems operate most efficiently in compact urban areas with high heat demand. Climate change and energy security concerns are driving renewed interest in district heating in Europe and other developed regions. Geothermal district heating can reliably serve communities for decades, providing affordable, clean heat.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "District heating" }
-          ]
-        },
-        {
-          "id": "geothermal_m3_s8",
-          "title": "Ground Source Heat Pumps — Residential Geothermal",
-          "content": "Ground source heat pumps, also called geothermal heat pumps, extract heat from shallow ground for residential and commercial heating. Even below 6 metres depth, the ground maintains a consistent temperature equal to the mean annual air temperature. Heat pumps use a refrigeration cycle to extract this thermal energy and concentrate it for space heating or water heating in buildings. In summer, the process reverses — heat from buildings is rejected into the ground for cooling. Ground source heat pumps are highly efficient, delivering 3-5 units of thermal energy for every unit of electricity consumed. Unlike air-source heat pumps, ground source systems maintain consistent performance in cold climates. Installation costs are higher because ground loops must be buried, but low operating costs provide payback in 5-10 years. Ground source heat pumps allow homeowners and building operators in any location to benefit from geothermal technology, making geothermal heating accessible everywhere.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Ground source heat pumps" }
-          ]
-        },
-        {
-          "id": "geothermal_m3_s9",
-          "title": "Geothermal Drilling and Well Infrastructure",
-          "content": "Successful geothermal development requires specialized drilling technology to reach hot rock formations at depth. Modern geothermal wells typically reach 2-3 kilometres depth, though deeper wells approaching 10 kilometres are technically feasible using petroleum industry drilling technology. Wells must be carefully designed with appropriate casing and cement to contain geothermal fluids and withstand high temperatures and pressures. Production wells extract hot fluid from the reservoir, while injection wells return cooled fluid. Multiple wells at a single site can serve different purposes — some optimized for maximum flow, others for lower-temperature resources, and observation wells for monitoring. Drilling costs are the major expense in developing geothermal resources, accounting for 30-50 percent of total project costs. Advances in directional drilling allow single wells to reach multiple reservoir locations, improving efficiency. Continued innovation in drilling technology promises to reduce costs and enable development of deeper, hotter, and more distant geothermal resources.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Drilling technology" }
-          ]
-        },
-        {
-          "id": "geothermal_m3_s10",
-          "title": "Capacity and Cost Characteristics",
-          "content": "Geothermal power plants vary in capacity from small systems producing a few hundred kilowatts to large facilities generating hundreds of megawatts. Typical large commercial plants produce 10-50 megawatts, though the world's largest plants exceed 750 megawatts. Geothermal plants have relatively high upfront capital costs due to exploration, drilling, and infrastructure, typically ranging from $2-7 million per megawatt of installed capacity. However, operating costs are very low — geothermal plants require minimal fuel costs and can operate with small staff. The high upfront cost is offset by long operating lifespans (50-100+ years) and high capacity factors (70-90 percent), resulting in low levelized electricity costs. In 2021, the US Department of Energy estimated geothermal electricity costs at approximately $0.05 per kilowatt-hour for new plants. With continued technology advancement and cost reductions, geothermal remains an economically attractive renewable energy source.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Economics and capacity" }
-          ]
+          "id": "M3L4",
+          "title": "Geothermal Heat Pumps",
+          "content": "Geothermal heat pumps use Earth’s stable underground temperatures for heating and cooling. Liquids circulate through underground loops, carrying heat into buildings during winter and removing heat during summer."
         }
       ]
     },
     {
-      "module_id": "geothermal_m4",
-      "module_title": "Geothermal Applications and Global Development",
-      "module_intro": "Let's explore how geothermal energy is used around the world and the opportunities for expansion.",
+      "module_id": "M4",
+      "module_title": "Generating Electricity from Geothermal Energy",
+      "module_intro": "Examine the technologies used to convert geothermal heat into electricity.",
       "submodules": [
         {
-          "id": "geothermal_m4_s1",
-          "title": "Geothermal Electricity Generation — Baseload Power",
-          "content": "Geothermal electricity generation is the largest application of geothermal energy. As of 2024, geothermal power plants with 16.7 gigawatts of installed capacity operated worldwide, though this capacity generated far more electricity than much larger wind and solar installations due to high capacity factors. Geothermal plants operate continuously, producing electricity 24/7 regardless of weather or season. This reliable baseload power is invaluable for grid stability and for meeting constant electricity demand. Geothermal power provides significant portions of electricity in several countries: Iceland generates 26.8 percent from geothermal, Kenya 33.7 percent, New Zealand 14.3 percent, the Philippines 21.0 percent, and El Salvador 11.2 percent. These nations demonstrate that geothermal can supply major portions of national electricity in suitable regions. Further development of EGS technology promises to expand geothermal electricity generation to many more countries.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Electricity generation statistics" }
-          ]
+          "id": "M4L1",
+          "title": "Geothermal Electricity Basics",
+          "content": "Geothermal power plants rely on heat located several kilometers below Earth’s surface. Steam or heated fluids are used to drive turbines connected to electrical generators."
         },
         {
-          "id": "geothermal_m4_s2",
-          "title": "Geothermal Heating in Iceland — A Global Model",
-          "content": "Iceland demonstrates the full potential of geothermal heating systems at national scale. Iceland supplies approximately 90 percent of its buildings with geothermal heat through district heating systems, using hot water piped directly from geothermal sources. The primary district heating system supplies heat to Reykjavik and surrounding areas, while secondary systems serve other communities. Geothermal heat provides both space heating and hot water. The economics are compelling — geothermal heating costs far less than alternatives and provides energy independence. Iceland's success has inspired other countries to investigate geothermal district heating potential. New Zealand, Kenya, and other geothermal-rich nations are expanding direct use of geothermal heat for industrial processes and heating. Iceland's experience shows that where geothermal resources are available, they can become the dominant heating source, dramatically reducing fossil fuel dependence and providing affordable, clean heat to entire populations.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Iceland heating systems" }
-          ]
+          "id": "M4L2",
+          "title": "Dry-Steam Power Plants",
+          "content": "Dry-steam power plants use natural underground steam. The steam is piped directly to turbines, which generate electricity. This is the oldest form of geothermal electricity production."
         },
         {
-          "id": "geothermal_m4_s3",
-          "title": "Geothermal Agriculture and Greenhouse Heating",
-          "content": "Geothermal heat supports agricultural productivity by enabling greenhouse heating, irrigation water heating, and soil warming. In Iceland, geothermal-heated greenhouses produce vegetables that would otherwise require import. New Zealand's geothermal-rich regions use geothermal heat for intensive agriculture and horticulture. Turkey operates extensive geothermal-heated greenhouse systems producing vegetables and flowers for export. Geothermal heat can warm irrigation water, allowing year-round farming in cold climates. The availability of thermal energy year-round means crops can be grown in seasons and locations that would be impossible without artificial heating. Geothermal agriculture is sustainable because heat is renewable and costs are extremely low — only minimal energy is needed to pump and distribute the hot water. As climates shift and food security becomes more important, geothermal agriculture represents an opportunity to increase productive capacity in suitable regions.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Agricultural applications" }
-          ]
+          "id": "M4L3",
+          "title": "Flash-Steam Power Plants",
+          "content": "Flash-steam power plants use very hot underground water. When the water enters a lower-pressure environment, part of it rapidly turns into steam that powers turbines."
         },
         {
-          "id": "geothermal_m4_s4",
-          "title": "Geothermal Industrial Processes — Manufacturing Heat",
-          "content": "Industrial processes requiring sustained heat can use geothermal resources directly, improving efficiency and reducing costs. Food processing, paper and pulp production, mineral processing, chemical manufacturing, and other heat-intensive industries benefit from geothermal heat. The consistency and low cost of geothermal heat compared to fossil fuel combustion or electricity-generated heat improve industrial competitiveness. New Zealand uses geothermal heat in milk processing facilities. Turkey uses geothermal heat in paper production and other industrial processes. Iceland operates geothermal-powered greenhouses and industrial facilities. Industrial geothermal use reduces fossil fuel dependence and lowers production costs. With 28 gigawatts of geothermal heating capacity globally as of 2010, a substantial amount of geothermal energy is already supplying industrial and process heating. Further development of lower-temperature EGS resources will expand opportunities for industrial geothermal applications.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Industrial applications" }
-          ]
-        },
-        {
-          "id": "geothermal_m4_s5",
-          "title": "Geothermal Desalination and Water Resources",
-          "content": "Geothermal energy can produce fresh water through desalination in regions with saline water and geothermal resources. Desalination plants use geothermal heat to evaporate seawater or brackish groundwater, condensing the water vapor to produce fresh water. This is particularly valuable in arid regions near coasts or in areas with poor-quality groundwater. The Salton Sea region in California has geothermal resources and saline groundwater — combining geothermal power generation with desalination could address both energy and water challenges. Middle Eastern countries with abundant geothermal resources in some regions are investigating geothermal-powered desalination as a water security strategy. The advantage of geothermal desalination is that heat energy is directly useful without conversion losses. Combining geothermal power generation with desalination maximizes resource utilization and can help alleviate water scarcity in water-stressed regions.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Desalination applications" }
-          ]
-        },
-        {
-          "id": "geothermal_m4_s6",
-          "title": "Geothermal Spas and Recreation — Wellness Tourism",
-          "content": "Geothermal hot springs support tourism and wellness industries in many regions. Natural hot springs are valued for bathing, relaxation, and perceived health benefits. Spas and resorts built around geothermal hot springs attract visitors and generate employment and revenue. Iceland, New Zealand, Japan, and other geothermal-rich countries have developed tourism industries around hot springs. The Blue Lagoon in Iceland, created as a side effect of geothermal power plant operations, has become a major tourist destination. Japanese onsen (hot spring baths) are cultural traditions supported by geothermal resources. Geothermal wellness tourism provides economic value to communities while requiring minimal energy input — the geothermal heat is essentially a free resource. As people increasingly seek wellness and natural experiences, geothermal spas represent an opportunity to create sustainable tourism industries in regions with geothermal resources.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Spa and tourism" }
-          ]
-        },
-        {
-          "id": "geothermal_m4_s7",
-          "title": "Geothermal Development in Developing Countries",
-          "content": "The World Bank and international development institutions view geothermal as a low-carbon means for economic development in developing countries with suitable resources. Several African countries including Kenya, Ethiopia, and parts of East Africa have significant geothermal potential. Kenya supplies 33.7 percent of its electricity from geothermal, demonstrating a successful developing-world deployment. The Philippines generates 21 percent from geothermal, providing affordable electricity to support economic development. Challenges in developing-country geothermal include high upfront costs, technical expertise requirements, and financing mechanisms adapted to local contexts. However, geothermal can provide reliable baseload power without fossil fuel fuel imports, improving energy security and supporting industrial development. International support for geothermal exploration, drilling capacity development, and training in developing countries can unlock enormous geothermal resources that currently remain undeveloped. Myanmar, Indonesia, and other nations in the Pacific Ring of Fire have substantial untapped geothermal potential.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Developing country applications" }
-          ]
-        },
-        {
-          "id": "geothermal_m4_s8",
-          "title": "Geographic Distribution — Where Geothermal Works Best",
-          "content": "Geothermal resources are concentrated in tectonically active regions: the Pacific Ring of Fire, the East African Rift, mid-ocean ridges, and other areas of crustal activity. Countries with the largest geothermal capacity include Indonesia (2,688 MW), the Philippines (1,952 MW), Turkey (1,734 MW), New Zealand (1,275 MW), Iceland (788 MW), Mexico (999 MW), the United States (2,703 MW), and Italy (772 MW). These countries either sit on major tectonic plate boundaries or have unusually high geothermal gradients. However, EGS technology promises to expand viable geothermal sites far beyond traditional hotspots. Studies suggest that with adequate investment in EGS, nearly any location on Earth could develop economically viable geothermal resources. This geographic expansion potential is crucial for achieving global renewable energy transition — currently, geothermal development is limited to specific regions, but EGS could make it globally deployable.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Geographic distribution" }
-          ]
-        },
-        {
-          "id": "geothermal_m4_s9",
-          "title": "Employment and Workforce Development",
-          "content": "The geothermal industry employed approximately 99,400 people globally as of 2019, with employment growing as capacity expands. Jobs span exploration (geologists and geophysicists), drilling (specialized drilling crews), plant operations (engineers and technicians), maintenance, and support services. Geothermal employment is relatively high-skilled, requiring technical training and experience. Developing countries can build skilled workforces through partnerships with international geothermal companies and training programs. Building local drilling expertise is crucial because drilling is the most expensive and specialized component of geothermal development. Countries including Iceland, New Zealand, and Japan have developed strong geothermal expertise and industries. As geothermal expands globally, workforce development becomes increasingly important — sufficient trained personnel are needed to explore resources, develop projects, and operate facilities safely and efficiently.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Workforce statistics" }
-          ]
-        },
-        {
-          "id": "geothermal_m4_s10",
-          "title": "Geothermal Integration with Other Renewables",
-          "content": "Geothermal is ideal for balancing variable renewable sources like wind and solar. While wind and solar output fluctuates, geothermal provides steady baseload power to stabilize the grid. Countries like Iceland combine abundant hydroelectric and geothermal resources with growing wind capacity to create highly renewable electricity systems. New Zealand combines hydroelectric, geothermal, and wind generation. As renewable energy penetration increases globally, the combination of variable renewables plus geothermal baseload enables grid stability without fossil fuel backup. Integrated renewable systems using geothermal as a foundation offer the most resilient, sustainable electricity infrastructure. Current geothermal capacity could support significantly higher renewable penetration if combined strategically with wind, solar, hydro, and storage. Future grids in suitable regions could achieve 90+ percent renewable electricity with geothermal providing reliable baseload generation.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Grid integration" }
-          ]
+          "id": "M4L4",
+          "title": "Binary Cycle Power Plants",
+          "content": "Binary cycle plants transfer heat from geothermal water to a secondary liquid with a lower boiling point. The secondary liquid turns into vapor and drives a turbine to generate electricity."
         }
       ]
     },
     {
-      "module_id": "geothermal_m5",
-      "module_title": "Why Geothermal? Benefits and Advantages",
-      "module_intro": "Let's explore the compelling reasons why geothermal energy is crucial for the global energy transition.",
+      "module_id": "M5",
+      "module_title": "Enhanced Geothermal Systems",
+      "module_intro": "Understand how geothermal energy can be extracted from hot but dry underground rock formations.",
       "submodules": [
         {
-          "id": "geothermal_m5_s1",
-          "title": "Zero Emissions — Clean Electricity Without Combustion",
-          "content": "Geothermal power plants produce electricity without burning any fuel and without greenhouse gas emissions during operation. The greenhouse gas emissions of geothermal electric stations are on average 45 grams of carbon dioxide per kilowatt-hour of electricity — less than 5 percent of coal-fired plants. This is because geothermal uses no combustion — heat is extracted directly from the Earth. Over a 50-year operational lifetime, a geothermal plant prevents millions of tonnes of carbon dioxide emissions compared to equivalent fossil fuel generation. Combined with the world's energy system transitioning away from fossil fuels, geothermal's zero-emission generation is essential for meeting climate goals and avoiding catastrophic climate change.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Emissions data" }
-          ]
+          "id": "M5L1",
+          "title": "Why Enhanced Systems Are Needed",
+          "content": "Many underground areas contain heat but lack water or permeability. Enhanced geothermal systems are designed to make these areas usable for geothermal energy production."
         },
         {
-          "id": "geothermal_m5_s2",
-          "title": "Constant Power — Reliable Baseload Generation",
-          "content": "Geothermal power plants generate electricity 24/7, regardless of weather, season, or time of day. Capacity factors of 70-90 percent mean geothermal plants operate at full or near-full output most of the time. This reliable baseload power is unmatched by solar (15-25 percent capacity factor) and wind (35-45 percent). Grid operators can depend on geothermal output for consistent, predictable electricity supply. This reliability means fewer backup power sources are needed, reducing overall system costs and complexity. In electricity systems with high penetration of variable renewables like wind and solar, geothermal provides the stable foundation that enables these variable sources to provide increasing shares of electricity. Reliable baseload power is essential for grid stability and meeting constant electricity demand in homes and industries.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Reliability characteristics" }
-          ]
+          "id": "M5L2",
+          "title": "Injection Wells and Reservoir Creation",
+          "content": "An injection well is drilled into hot underground rock. High-pressure water is injected to create or expand fractures, forming a reservoir that can hold geothermal fluids."
         },
         {
-          "id": "geothermal_m5_s3",
-          "title": "Renewable and Inexhaustible — Perpetual Heat Supply",
-          "content": "Geothermal energy is truly renewable and inexhaustible on human timescales. The Earth's internal heat generation from radioactive decay will continue for billions of years. The thermal energy flowing from Earth's interior is replenished by radioactive decay at a rate of 30 terawatts — far exceeding humanity's current energy consumption. Unlike fossil fuels that deplete as used, geothermal heat is perpetually renewed. Even if large quantities of heat are extracted, the Earth's vast internal heat ensures the resource will never run out. This perpetual availability makes geothermal unique among energy sources — it will be available in quantity for as long as human civilization exists.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Renewable resources" }
-          ]
+          "id": "M5L3",
+          "title": "Production Wells and Energy Extraction",
+          "content": "Water absorbs heat as it moves through the underground reservoir. The heated fluid is brought back to the surface through a production well and used to generate electricity."
         },
         {
-          "id": "geothermal_m5_s4",
-          "title": "High Efficiency — Minimal Energy Loss",
-          "content": "Geothermal direct heating applications have exceptionally high efficiency — potentially 100 percent because heat is transferred directly to users without conversion losses. District heating systems supply heat at the source temperature with minimal pipeline losses. Even geothermal electricity generation, with thermal efficiency of 10-15 percent, compares favorably when capacity factors are considered — high capacity factors mean a modest-efficiency geothermal plant produces more annual electricity than a higher-efficiency fossil fuel plant that operates less frequently. Ground source heat pumps deliver 3-5 units of thermal energy for every unit of electricity consumed — far superior to fossil fuel heating systems. The overall efficiency of geothermal systems is extremely high because heat is used directly without multiple conversion steps.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Efficiency metrics" }
-          ]
-        },
-        {
-          "id": "geothermal_m5_s5",
-          "title": "Low Operating Costs — Fuel-Free Power",
-          "content": "Geothermal power plants have exceptionally low operating costs because there is no fuel to purchase — heat comes directly from the Earth. Operating and maintenance costs for geothermal plants typically range from $40,000 to $50,000 per megawatt per year, among the lowest of any power generation technology. No fossil fuel supply chains are needed, so geothermal is immune to fuel price volatility. Once a geothermal facility is built, operating it requires only small staff for maintenance and monitoring. Geothermal heating systems have similarly minimal operating costs — heat distribution is passive after initial installation. The low operating costs make geothermal economically attractive for long-term electricity supply and heating.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Operating costs" }
-          ]
-        },
-        {
-          "id": "geothermal_m5_s6",
-          "title": "Stable Electricity Prices — Freedom From Fuel Markets",
-          "content": "Because geothermal has no fuel costs, geothermal electricity prices are insulated from fossil fuel market volatility. When oil, coal, or natural gas prices spike, geothermal costs remain stable. This price stability is valuable for utilities and consumers — electricity costs from geothermal plants are predictable over decades. Countries depending on imported fossil fuels face price shocks and supply disruptions; countries with geothermal resources achieve energy independence and price stability. The 2022 energy crisis in Europe demonstrated the value of price-stable renewables — countries relying on Russian natural gas faced catastrophic price spikes while countries with hydroelectric and other renewable generation maintained stable prices. Geothermal's price stability is a major economic advantage for countries and regions with geothermal resources.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Energy independence" }
-          ]
-        },
-        {
-          "id": "geothermal_m5_s7",
-          "title": "Small Land Footprint — Minimal Area Required",
-          "content": "Geothermal power plants require remarkably small land areas compared to solar or wind farms producing equivalent electricity. A 100-megawatt geothermal plant might occupy 1-2 square kilometres including all infrastructure, while a 100-megawatt solar farm requires 2-5 square kilometres and a 100-megawatt wind farm requires 5-10 square kilometres. This compact footprint means geothermal development has minimal land-use impacts. In dense or agricultural regions, geothermal's minimal land requirement is a significant advantage. Geothermal infrastructure is concentrated in power plants and drilling sites, unlike wind farms which spread turbines across large areas. The small land footprint also means geothermal can be combined with other land uses — for example, geothermal-heated greenhouses can be located on small plots suitable for intensive agriculture.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Land use efficiency" }
-          ]
-        },
-        {
-          "id": "geothermal_m5_s8",
-          "title": "Water Conservation — Minimal Water Consumption",
-          "content": "Geothermal power plants require vastly less water than fossil fuel thermal plants. Fossil fuel plants consume enormous quantities of water for cooling — during droughts, they sometimes must shut down due to insufficient cooling water. Geothermal plants use water that is reinjected into reservoirs after cooling, meaning water is not consumed. Even in arid regions with water stress, geothermal can operate reliably without straining water supplies. This water conservation makes geothermal particularly valuable in water-stressed regions where water competition between power generation, agriculture, and human use is intense. In a warming climate with increased drought stress, geothermal's minimal water consumption is increasingly important for energy security.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Water conservation" }
-          ]
-        },
-        {
-          "id": "geothermal_m5_s9",
-          "title": "Long Plant Lifespan — Decades of Reliable Production",
-          "content": "Geothermal power plants have remarkably long operational lifespans — typically 50-100+ years with proper maintenance and management. The original turbine at The Geysers in California lasted over 30 years and produced 11 megawatts of net power. Many geothermal plants built in the 20th century are still operating profitably. This long lifespan contrasts with fossil fuel plants which typically operate 30-40 years. The extended operational life spreads construction costs across many decades, improving economic returns. Long plant life also contributes to grid stability — established geothermal plants provide consistent, reliable electricity generation across multiple decades of operation. Proper reinjection management ensures resources remain productive over the entire operational lifespan.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Operational lifespan" }
-          ]
-        },
-        {
-          "id": "geothermal_m5_s10",
-          "title": "Rapid Response to Grid Needs — Balancing Variable Renewables",
-          "content": "Geothermal power plants can adjust output rapidly to match changing electricity demand and to balance variable renewable sources. When wind and solar output drops unexpectedly, geothermal plants can increase output to maintain grid balance. When demand spikes, geothermal can respond quickly. This flexibility is increasingly important as grids integrate more wind and solar. Grid operators value geothermal's ability to provide steady power while also responding to rapid demand changes. Geothermal plants provide inertia and frequency stability that helps maintain grid reliability. As electricity systems become more dependent on variable renewables, reliable, flexible geothermal generation becomes indispensable for maintaining grid stability without resorting to fossil fuel backup.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Grid flexibility" }
-          ]
+          "id": "M5L4",
+          "title": "Seismic Risks of EGS",
+          "content": "Injecting water into underground rock can trigger small earthquakes. In some cases, seismic activity has become significant enough to cause geothermal projects to be suspended."
         }
       ]
     },
     {
-      "module_id": "geothermal_m6",
-      "module_title": "Challenges and Future of Geothermal Energy",
-      "module_intro": "Let's explore the obstacles facing geothermal development and how the industry is addressing them.",
+      "module_id": "M6",
+      "module_title": "Environmental Impact and Global Use",
+      "module_intro": "Evaluate the advantages, disadvantages, and worldwide use of geothermal energy.",
       "submodules": [
         {
-          "id": "geothermal_m6_s1",
-          "title": "Geographic Limitations — Uneven Resource Distribution",
-          "content": "Geothermal electricity generation has been traditionally limited to regions near tectonic plate boundaries where high-temperature resources reach economically accessible depths. This geographic limitation has confined geothermal development to specific countries and regions. While this is not a limitation for heating applications — geothermal heating potential exists almost everywhere using ground source heat pumps or district systems — electricity generation has been geographically constrained. Countries without major geothermal resources in their territories cannot develop conventional geothermal power. This geographic unevenness has limited geothermal's role in global energy systems compared to wind and solar, which have less stringent geographic requirements. However, Enhanced Geothermal Systems (EGS) technology promises to overcome this limitation by enabling geothermal development in any location with accessible hot rock.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Geographic constraints" }
-          ]
+          "id": "M6L1",
+          "title": "Environmental Considerations",
+          "content": "Geothermal systems generally produce low emissions and require relatively little freshwater. However, geothermal fluids may contain substances such as arsenic, boron, and fluoride if not properly managed."
         },
         {
-          "id": "geothermal_m6_s2",
-          "title": "Exploration Risk and High Upfront Costs",
-          "content": "Geothermal development requires substantial upfront investment for exploration, drilling, and infrastructure. Unlike solar and wind where resource assessment is straightforward, geothermal exploration requires expensive drilling to confirm resource viability. Exploratory drilling is risky — wells may be drilled into rock with insufficient heat, water, or permeability, resulting in total loss of investment. This exploration risk discourages investment, particularly in developing countries with limited capital. Drilling costs are the largest expense in geothermal development, accounting for 30-50 percent of total project costs. The combination of high risk and high costs creates barriers to geothermal development. Government support for exploration and risk mitigation is often necessary to encourage private investment. Countries with successful geothermal programs typically have government-supported exploration funding to reduce private-sector risk.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Investment barriers" }
-          ]
+          "id": "M6L2",
+          "title": "Advantages of Geothermal Energy",
+          "content": "Geothermal energy is renewable, available year-round, and capable of providing continuous baseload power. Facilities are compact and can be used for heating, cooling, or electricity generation."
         },
         {
-          "id": "geothermal_m6_s3",
-          "title": "Induced Seismicity — Earthquake Concerns",
-          "content": "Hydraulic fracturing and fluid injection used in Enhanced Geothermal Systems can trigger small earthquakes. The most significant example was the Basel, Switzerland EGS project which was halted after inducing felt earthquakes in 2006. These seismic events, while typically small (magnitude 2-3), can damage buildings and alarm nearby populations. The relationship between geothermal operations and seismicity is complex — most induced earthquakes are small and pose minimal risk, but larger magnitude events are possible in some geological settings. Ongoing research aims to predict and manage induced seismicity through careful monitoring, controlled injection practices, and site selection. Successful management of seismicity is crucial for public acceptance and deployment of EGS technology. The Basel experience demonstrates that careful assessment, robust monitoring systems, and community engagement are essential for geothermal projects to proceed successfully.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Seismicity concerns" }
-          ]
+          "id": "M6L3",
+          "title": "Challenges and Limitations",
+          "content": "Geothermal projects can be expensive to develop and may cause seismic activity or land subsidence. Some facilities can also release small amounts of greenhouse gases and trace toxic elements."
         },
         {
-          "id": "geothermal_m6_s4",
-          "title": "Scaling and Corrosion — Technical Challenges",
-          "content": "Geothermal fluids often contain dissolved minerals that precipitate and deposit as scales when fluids cool or pressure changes. Calcium carbonate, silica, and other minerals coat pipes, wells, and equipment, reducing flow and efficiency. This scaling requires expensive cleaning and maintenance. Additionally, dissolved compounds in geothermal fluids — particularly carbon dioxide and hydrogen sulfide — can cause corrosion of metal equipment. These technical challenges increase operating costs and require specialized materials and maintenance practices. Flash plants are particularly susceptible to scaling problems because the pressure drop causes flashing and mineral precipitation. Binary cycle plants are less affected because the geothermal fluid is isolated in a heat exchanger, protecting equipment from corrosive and scaling fluids. Continued materials research and improved operational practices are addressing these challenges.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Scaling issues" }
-          ]
-        },
-        {
-          "id": "geothermal_m6_s5",
-          "title": "Reservoir Depletion — Maintaining Long-Term Production",
-          "content": "Improperly managed geothermal reservoirs can experience declining production over time as heat is extracted faster than it is replenished. This reservoir depletion can reduce power output and threaten project viability. The solution is reinjection of cooled geothermal fluid back into reservoirs to maintain pressure and thermal content. When properly reinjected, geothermal systems can sustain production for 100-300+ years. However, early geothermal plants were not designed with reinjection, leading to production declines in some fields. Modern geothermal development requires comprehensive reservoir management including monitoring, modeling, and adaptive operational strategies. Sustainable management involves balancing production with reinjection to maintain long-term resource viability. With proper management, geothermal resources can provide perpetual power generation.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Reservoir management" }
-          ]
-        },
-        {
-          "id": "geothermal_m6_s6",
-          "title": "Environmental Impact on Ecosystems",
-          "content": "Geothermal development can impact local ecosystems through ground subsidence, changes to groundwater flow, thermal pollution of streams, and chemical contamination from geothermal fluids. Some geothermal fluids contain toxic elements such as arsenic, mercury, and boron that can contaminate surface waters if released. Careful management of geothermal fluids prevents most environmental problems — reinjection isolates fluids underground and prevents surface contamination. The small physical footprint of geothermal plants minimizes direct habitat loss compared to large solar or wind facilities. Ground subsidence from fluid extraction can be mitigated through proper reservoir management. With appropriate environmental protections and monitoring, geothermal development can minimize ecological impacts while providing clean energy.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Environmental impacts" }
-          ]
-        },
-        {
-          "id": "geothermal_m6_s7",
-          "title": "Social and Community Concerns",
-          "content": "Geothermal development can impact local communities through induced seismicity concerns, land access restrictions, and water resource competition. Local populations near proposed geothermal projects may oppose development due to earthquake risks or environmental concerns. Community engagement and transparent communication about risks and benefits are essential for social acceptance. In some cases, geothermal development has provided economic benefits to rural communities through employment and revenue. In other cases, inadequate community engagement has created conflicts. Successful geothermal projects involve early consultation with affected communities, addressing concerns, ensuring benefits are shared fairly, and maintaining environmental monitoring and accountability. Balancing energy development with community interests requires inclusive governance and genuine stakeholder participation.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Community impacts" }
-          ]
-        },
-        {
-          "id": "geothermal_m6_s8",
-          "title": "Policy Uncertainty and Regulatory Barriers",
-          "content": "Inconsistent government policies and regulatory barriers slow geothermal development. Some countries lack clear regulatory frameworks for geothermal exploration and development. Permitting processes can be lengthy and uncertain. Lack of policy support for renewables relative to fossil fuels disadvantages geothermal investments. Conversely, countries with supportive policies — such as renewable energy targets, subsidies, or tax incentives — have seen rapid geothermal expansion. Iceland, New Zealand, and other geothermal leaders have government policies that support geothermal development. Consistent, long-term policy frameworks encouraging geothermal are essential for sustained industry growth. International cooperation and information sharing about best regulatory practices can accelerate geothermal deployment globally.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Policy barriers" }
-          ]
-        },
-        {
-          "id": "geothermal_m6_s9",
-          "title": "Workforce Development and Technical Expertise",
-          "content": "Expanding geothermal requires trained workforce in exploration, drilling, construction, and plant operations. Many countries lack sufficient skilled geothermal professionals. Specialized drilling expertise is particularly scarce — few companies have experience with the deep, hot-rock drilling required for geothermal. Training programs, apprenticeships, and partnerships between countries with geothermal expertise and those developing resources are needed. Universities are expanding geothermal engineering programs. International knowledge transfer and capacity building are accelerating workforce development. As geothermal expands, more opportunities will exist for career development in the field. Building skilled workforces is crucial for realizing geothermal's full potential.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Workforce development" }
-          ]
-        },
-        {
-          "id": "geothermal_m6_s10",
-          "title": "The Path Forward — Expanding Geothermal Globally",
-          "content": "The future of geothermal depends on overcoming current challenges and expanding deployment through technological innovation and policy support. Enhanced Geothermal Systems (EGS) technology promises to dramatically expand viable geothermal sites from tectonic plate boundaries to nearly any location. Cost reductions are expected as EGS technology matures and drilling efficiency improves. Increased investment in geothermal exploration and demonstration projects will accelerate technological development. Government policies supporting renewable energy and climate action can drive geothermal investment. International cooperation on geothermal development, particularly supporting developing countries, can unlock enormous untapped resources. With sustained commitment and technology advancement, geothermal is positioned to expand from 16 gigawatts current capacity to hundreds of gigawatts, providing reliable clean baseload power globally. Geothermal's role as a foundation for renewable electricity systems will increase as technology improves and resources are developed.",
-          "sources": [
-            { "title": "Geothermal Energy Wikipedia Article", "type": "encyclopedia", "note": "Future outlook" }
-          ]
+          "id": "M6L4",
+          "title": "Geothermal Energy Around the World",
+          "content": "Countries such as Iceland, New Zealand, the Philippines, and the United States use geothermal energy in different ways. Applications include electricity generation, heating buildings, warming fisheries, and supporting industrial activities."
         }
       ]
     }

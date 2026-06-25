@@ -38,6 +38,9 @@ class LogRequest(BaseModel):
     role: str
     content: str
 
+class ComparisonRequest(BaseModel):
+    user_text: str
+
 # --- Helper Function ---
 def load_knowledge_base(topic: str):
     """Loads the specific JSON knowledge base based on the chosen topic."""
@@ -101,7 +104,7 @@ def log_message(req: LogRequest, db: Session = Depends(get_db)):
     db.add(entry)
     db.commit()
     return {"status": "ok"}
-
+    
 @app.get("/api/logs/export")
 def export_logs(db: Session = Depends(get_db)):
     """Dumps all chat logs as JSON for the professor to download research data."""
@@ -118,3 +121,21 @@ def export_logs(db: Session = Depends(get_db)):
         }
         for log in logs
     ]
+@app.post("/api/compare")
+def api_generate_comparison(req: ComparisonRequest):
+    """Generates a comparison between energy sources."""
+    from utils.llm import generate_comparison
+    try:
+        # get_comparison must return a STRING
+        comparison_text = generate_comparison(req.user_text)
+        
+        # Return as dict with 'comparison' key
+        return {
+            "comparison": comparison_text,  # ← MUST be a string
+            "success": True
+        }
+    except Exception as e:
+        return {
+            "comparison": "I couldn't generate the comparison right now. Please try again.",
+            "success": False
+        }

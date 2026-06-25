@@ -924,11 +924,11 @@ html:not(.dark) body {
   border: 1px solid var(--border);
   background: var(--surface-1);
   box-shadow: var(--shadow-sm);
-  pointer-events: none;
   user-select: none;
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.2s;
+  transition: box-shadow 0.2s, transform 0.15s;
+  cursor: pointer;
 }
 
 .topic-card-img {
@@ -955,4 +955,13 @@ html:not(.dark) body {
   .topic-card-img {
     height: 72px;
   }
+}
+
+.topic-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(15, 118, 110, 0.16);
+}
+
+.topic-card:active {
+  transform: translateY(-2px);
 }

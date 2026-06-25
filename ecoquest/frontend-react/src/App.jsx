@@ -1,389 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon, MessageContent, ChatSidebar } from "./components";
+import {
+  SESSIONS_KEY,
+  ACTIVE_KEY,
+  TOPIC_CARDS,
+  TOPIC_ICON_NAMES,
+  freshSession,
+  loadSessions,
+  deriveTitle,
+  fetchAPI,
+  apiPost,
+  parseLesson,
+  formatQuestionText,
+  assembleLessonBlock,
+  isValidQuizData,
+  splitIntoSentences,
+} from "./utils";
 
-// ─── API URL Resolution (from old app) ───────────────────────────────────────
-const getApiUrl = () => {
-  const hostname = window.location.hostname;
-  if (hostname.includes("github.dev") || hostname.includes("app.github.dev")) {
-    return `https://${hostname.replace("-5173", "-8000")}`;
-  }
-  return import.meta.env.VITE_API_URL || "http://localhost:8000";
-};
-
-const API_URL = getApiUrl();
-
-const fetchAPI = async (endpoint, method = "GET", data = null) => {
-  const options = {
-    method,
-    headers: { "Content-Type": "application/json" },
-  };
-  if (data) options.body = JSON.stringify(data);
-  const res = await fetch(`${API_URL}${endpoint}`, options);
-  if (!res.ok) throw new Error(`Backend connection failed: ${res.statusText}`);
-  return res.json();
-};
-
-const apiPost = (endpoint, data) => fetchAPI(endpoint, "POST", data);
-
-const VALID_QUIZ_TYPES = new Set([
-  "multiple_choice",
-  "true_false",
-  "fill_in_blank",
-  "one_word",
-  "error",
-]);
-
-const isValidQuizData = (data) => {
-  return (
-    data &&
-    typeof data === "object" &&
-    typeof data.type === "string" &&
-    VALID_QUIZ_TYPES.has(data.type) &&
-    typeof data.question === "string" &&
-    typeof data.correct_answer === "string" &&
-    Array.isArray(data.options)
-  );
-};
-
-const splitIntoSentences = (text) => {
-  return String(text)
-    .replace(/—/g, ".")
-    .split(".")
-    .map((s) => s.trim())
-    .filter(Boolean);
-};
-
-const extractShortenedFact = (content) => {
-  const sentences = splitIntoSentences(content);
-  return sentences.length > 0 ? sentences.slice(0, 2).join(". ") + "." : "";
-};
-
-const parseLesson = (content) => {
-  const sentences = splitIntoSentences(content);
-  const lesson = sentences.slice(0, 2).join(". ") + (sentences.length > 0 ? "." : "");
-  const funFact = sentences.length > 2 ? sentences[2] + "." : "";
-  return { lesson, funFact };
-};
-
-const getRandomLessonIntro = () => {
-  const intros = [
-    "Let’s learn something new ⚡",
-    "Let’s explore this idea 🌱",
-    "Time for a quick concept 🚀",
-    "Let's check out a cool concept 🌍",
-    "Here is something interesting to learn 🧠",
-    "Ready for a quick insight? ⚡",
-  ];
-  return intros[Math.floor(Math.random() * intros.length)];
-};
-
-const getQuestionIntro = (qType) => {
-  if (qType === "true_false") {
-    return "True or False? 🤔";
-  }
-  if (qType === "multiple_choice") {
-    return "Pick the correct option 🎯";
-  }
-  if (qType === "fill_in_blank") {
-    const intros = ["Fill in the blank 🧠", "Complete this 🔍"];
-    return intros[Math.floor(Math.random() * intros.length)];
-  }
-  const intros = [
-    "Let’s see how you do 👀",
-    "Quick check for you ⚡",
-    "Try this one 🌟",
-  ];
-  return intros[Math.floor(Math.random() * intros.length)];
-};
-
-const formatQuestionText = (qData) => {
-  if (!qData || typeof qData.question !== "string") return "";
-
-  let text = qData.question;
-  if (Array.isArray(qData.options) && qData.options.length > 0) {
-    text += "\n\n" + qData.options.join("\n");
-  }
-
-  if (qData.type === "error" || text.includes("taking a quick nap")) {
-    text += "\n\n*(Type **retry** to attempt generating this question again!)*";
-  }
-
-  return text;
-};
-
-const assembleLessonBlock = (lessonContent, funFactContent, qData) => {
-  const intro = getRandomLessonIntro();
-  const funFactPart = funFactContent ? `\n\n💡 **Fun Fact:** ${funFactContent}` : "";
-  const qIntro = getQuestionIntro(qData?.type);
-  const qText = formatQuestionText(qData);
-  
-  return `${intro}\n\n${lessonContent}${funFactPart}\n\n${qIntro}\n${qText}`;
-};
-
-// ─── Playful helpers (from old app) ──────────────────────────────────────────
-const getPlayfulTransition = () => {
-  const transitions = [
-    "Let's keep the momentum going! 🚀 Here is your next one:",
-    "Ready for another challenge? 👀 Let's see how you do with this:",
-    "Now let's change gears a bit. 🔥 What do you think about this:",
-    "Let's see if you can nail this one! 🧠",
-    "Moving forward! ⚡ Let's see:",
-  ];
-  return transitions[Math.floor(Math.random() * transitions.length)];
-};
-
-const getFactIntro = () => {
-  const intros = [
-    "💡 Did you know?",
-    "🧠 Fun fact:",
-    "🌍 Here is an interesting detail:",
-    "⚡ Quick insight:",
-    "🔍 Something to think about:",
-  ];
-  return intros[Math.floor(Math.random() * intros.length)];
-};
-
-const getCorrectHeader = () => {
-  const headers = [
-    "🎉 **Correct!**",
-    "🎉 **Nailed it!**",
-    "🎉 **Spot on!**",
-    "🎉 **You got it!**",
-  ];
-  return headers[Math.floor(Math.random() * headers.length)];
-};
-
-// ─── Session / localStorage helpers (from new app) ───────────────────────────
-const SESSIONS_KEY = "ecoquest_sessions";
-const ACTIVE_KEY = "ecoquest_active_chat";
-
-const uuid = () =>
-  window.crypto?.randomUUID?.() ||
-  `chat-${Math.random().toString(36).slice(2)}-${Date.now()}`;
-
-const STARTER_MESSAGE =
-  "Hey there! I'm EcoQuest 🌱\n\n" +
-  "I make learning about renewable energy fun through interactive questions, mini challenges, and quick games.\n\n" +
-  "So, what renewable energy source would you like to explore today?\n\n" +
-  "☀️ **Solar Energy**\n🌬️ **Wind Energy**\n💧 **Hydropower**\n🌋 **Geothermal Energy**";
-
-const TOPIC_CARDS = [
-  {
-    label: "Solar",
-    img: "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=400&q=80",
-    accent: "#f59e0b",
-  },
-  {
-    label: "Wind",
-    img: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80",
-    accent: "#3b82f6",
-  },
-  {
-    label: "Hydro",
-    img: "https://images.unsplash.com/photo-1606050309588-741702cceb9b?w=400&q=80",
-    accent: "#06b6d4",
-  },
-  {
-    label: "Geothermal",
-    img: "https://plus.unsplash.com/premium_photo-1661963749842-8c69a3f99987?w=400&q=80",
-    accent: "#ef4444",
-  },
-];
-
-function freshSession() {
-  return {
-    id: uuid(),
-    title: "New chat",
-    topic: null,
-    currentQ: null,
-    moduleIndex: 0,
-    lessonIndex: 0,
-    awaitingResetChoice: false,
-    topicProgress: {},
-    chatHistory: [{ role: "assistant", content: STARTER_MESSAGE }],
-    updatedAt: Date.now(),
-    createdAt: Date.now(),
-  };
-}
-
-function loadSessions() {
-  try {
-    const raw = localStorage.getItem(SESSIONS_KEY);
-    if (!raw) return [freshSession()];
-    const parsed = JSON.parse(raw);
-    return parsed.length ? parsed : [freshSession()];
-  } catch {
-    return [freshSession()];
-  }
-}
-
-function deriveTitle(session) {
-  if (session.topic) {
-    const label = session.topic.charAt(0).toUpperCase() + session.topic.slice(1);
-    return `${label} · Module ${session.moduleIndex + 1}`;
-  }
-  const firstUser = session.chatHistory.find((m) => m.role === "user");
-  if (firstUser)
-    return firstUser.content.slice(0, 42) + (firstUser.content.length > 42 ? "…" : "");
-  return "New chat";
-}
-
-function getSessionIcon(session) {
-  if (session.topic && TOPIC_ICON_NAMES[session.topic])
-    return TOPIC_ICON_NAMES[session.topic];
-  return "chat_bubble_outline";
-}
-
-function formatRelativeTime(ts) {
-  const diff = Date.now() - ts;
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-
-// ─── UI constants (from new app) ─────────────────────────────────────────────
-const TOPIC_ICON_NAMES = {
-  solar: "wb_sunny",
-  wind: "air",
-  hydro: "water_drop",
-  hydropower: "water_drop",
-  geothermal: "volcano",
-};
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-function Icon({ name, size = 20, filled = false, className = "" }) {
-  return (
-    <span
-      className={`material-symbols-rounded ${className}`}
-      style={{
-        fontSize: size,
-        fontVariationSettings: filled ? "'FILL' 1" : "'FILL' 0",
-      }}
-      aria-hidden="true"
-    >
-      {name}
-    </span>
-  );
-}
-
-function MessageContent({ text }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
-  return (
-    <>
-      {parts.map((part, idx) => {
-        if (part.startsWith("**") && part.endsWith("**"))
-          return <strong key={idx}>{part.slice(2, -2)}</strong>;
-        if (part.startsWith("*") && part.endsWith("*"))
-          return <em key={idx}>{part.slice(1, -1)}</em>;
-        if (part.startsWith("`") && part.endsWith("`"))
-          return <code key={idx}>{part.slice(1, -1)}</code>;
-        return (
-          <span key={idx} className="whitespace-pre-wrap">
-            {part}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
-function ChatSidebar({
-  className = "",
-  sessions,
-  activeId,
-  darkMode,
-  onNewChat,
-  onSelectChat,
-  onDeleteChat,
-  onToggleTheme,
-  onClose,
-}) {
-  return (
-    <aside className={`chat-sidebar ${className}`.trim()}>
-      <div className="sidebar-top">
-        <div className="sidebar-brand">
-          <span className="sidebar-brand-icon">
-            <Icon name="energy_savings_leaf" size={22} filled />
-          </span>
-          <span className="sidebar-brand-name">EcoQuest</span>
-        </div>
-        {onClose && (
-          <button
-            type="button"
-            className="icon-btn sidebar-close-btn"
-            onClick={onClose}
-            aria-label="Close sidebar"
-          >
-            <Icon name="left_panel_close" size={20} />
-          </button>
-        )}
-      </div>
-
-      <button type="button" className="new-chat-btn" onClick={onNewChat}>
-        <Icon name="add" size={20} />
-        New chat
-      </button>
-
-      <div className="chat-list-section">
-        <p className="chat-list-label">Recent</p>
-        <div className="chat-list">
-          {sessions.map((session) => (
-            <div
-              key={session.id}
-              className={`chat-list-item-wrap${session.id === activeId ? " active" : ""}`}
-            >
-              <button
-                type="button"
-                className="chat-list-item"
-                onClick={() => onSelectChat(session.id)}
-              >
-                <span className="chat-list-icon">
-                  <Icon name={getSessionIcon(session)} size={18} />
-                </span>
-                <span className="chat-list-text">
-                  <span className="chat-list-title">{deriveTitle(session)}</span>
-                  <span className="chat-list-time">
-                    {formatRelativeTime(session.updatedAt)}
-                  </span>
-                </span>
-              </button>
-              {sessions.length > 1 && (
-                <button
-                  type="button"
-                  className="chat-delete-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteChat(session.id);
-                  }}
-                  aria-label="Delete chat"
-                >
-                  <Icon name="delete_outline" size={18} />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="sidebar-bottom">
-        <button
-          type="button"
-          className="sidebar-settings-btn"
-          onClick={onToggleTheme}
-        >
-          <Icon name={darkMode ? "light_mode" : "dark_mode"} size={20} />
-          <span>{darkMode ? "Light mode" : "Dark mode"}</span>
-        </button>
-      </div>
-    </aside>
-  );
-}
-
-// ─── Main App ─────────────────────────────────────────────────────────────────
 export default function App() {
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem("ecoquest_theme");
@@ -392,7 +25,7 @@ export default function App() {
   });
 
   const [initialData] = useState(() => {
-        const loaded = loadSessions();
+    const loaded = loadSessions();
     const saved = localStorage.getItem(ACTIVE_KEY);
     const activeId = saved && loaded.some((s) => s.id === saved) ? saved : (loaded[0]?.id || null);
     return { sessions: loaded, activeId };
@@ -417,6 +50,15 @@ export default function App() {
     return params.get("pid") || null;
   });
 
+  // Active session
+  const active = useMemo(
+    () => sessions.find((s) => s.id === activeId) || sessions[0],
+    [sessions, activeId]
+  );
+
+  const { chatHistory, topic, moduleIndex, lessonIndex, currentQ, awaitingResetChoice } =
+    active;
+
   // Fire-and-forget log to backend
   const logMessage = (role, content, customTopic = active.topic) => {
     apiPost("/api/log", {
@@ -429,15 +71,6 @@ export default function App() {
       console.error("Chat log save failed:", error);
     });
   };
-
-  // Active session
-  const active = useMemo(
-    () => sessions.find((s) => s.id === activeId) || sessions[0],
-    [sessions, activeId]
-  );
-
-  const { chatHistory, topic, moduleIndex, lessonIndex, currentQ, awaitingResetChoice } =
-    active;
 
   // ── Persist everything ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -473,7 +106,6 @@ export default function App() {
       inputRef.current?.focus();
     }
   }, [isLoading]);
-
 
   // ── Session helpers ─────────────────────────────────────────────────────────
   const patchActive = (patch) => {
@@ -524,7 +156,7 @@ export default function App() {
     });
   };
 
-  // ── Core send logic (old app logic, new UI wiring) ──────────────────────────
+  // ── Core send logic ─────────────────────────────────────────────────────────
   const sendMessage = async (forcedMessage = null) => {
     const userMessage = (forcedMessage ?? inputText).trim();
     if (!userMessage || isLoading) return;
@@ -535,10 +167,7 @@ export default function App() {
     const newHistory = [...chatHistory, { role: "user", content: userMessage }];
     const userMessageClean = userMessage.toLowerCase();
 
-    // Optimistically append user message
     patchActive({ chatHistory: newHistory });
-
-    // Immediately log the user message
     logMessage("user", userMessage);
 
     const reply = (content, extra = {}, customTopic = topic) => {
@@ -550,7 +179,63 @@ export default function App() {
     };
 
     try {
-      // ── Hard reset command ────────────────────────────────────────────────
+      // ── PHASE 1: First message only (no topic selected yet) ───────────────────
+      // User MUST type: solar, wind, hydro/hydropower, or geothermal
+      if (!topic) {
+        const topicRegex = /\b(solar|wind|hydro|hydropower|geothermal)\b/i;
+        const match = userMessage.match(topicRegex);
+
+        if (!match) {
+          reply(
+            "I didn't quite catch that. Please tell me which topic you'd like to explore: Solar, Wind, Hydropower, or Geothermal."
+          );
+          setIsLoading(false);
+          return;
+        }
+
+        // Normalize the matched topic
+        let selectedTopic = match[1].toLowerCase();
+        if (selectedTopic === "hydropower") selectedTopic = "hydro";
+
+        // Load the course and generate first question
+        try {
+          const courseRes = await fetchAPI(`/api/course/${selectedTopic}`);
+          const modulesList = courseRes.modules || [];
+
+          const qData = await apiPost("/api/generate-question", {
+            topic: selectedTopic,
+            module_index: 0,
+            lesson_index: 0,
+          });
+
+          const currentLessonContent = modulesList[0]?.submodules[0]?.content || "";
+          const { lesson, funFact } = parseLesson(currentLessonContent);
+
+          const trackName = selectedTopic.charAt(0).toUpperCase() + selectedTopic.slice(1);
+          const introText = `Let's explore ${trackName} energy : Module 1! 🚀`;
+          const lessonPart = assembleLessonBlock(lesson, funFact, qData);
+          const fullWelcome = `${introText}\n\n${lessonPart}`;
+
+          patchActive({
+            topic: selectedTopic,
+            moduleIndex: 0,
+            lessonIndex: 0,
+            currentQ: qData,
+            chatHistory: [...newHistory, { role: "assistant", content: fullWelcome }],
+            updatedAt: Date.now(),
+          });
+
+          logMessage("assistant", fullWelcome, selectedTopic);
+        } catch (e) {
+          reply(`❌ Failed to load topic: ${e.message}`);
+        }
+
+        setIsLoading(false);
+        return;
+      }
+
+      // ── PHASE 2: All messages after topic selection (intent classifier) ──────
+      // Hard reset command
       if (userMessageClean === "reset" && topic) {
         patchActive({ moduleIndex: 0, lessonIndex: 0, currentQ: null });
         reply(
@@ -561,7 +246,7 @@ export default function App() {
         return;
       }
 
-      // ── Retry command ─────────────────────────────────────────────────────
+      // Retry command
       if (userMessageClean === "retry" && topic) {
         if (currentQ && currentQ.type !== "error") {
           const qText = formatQuestionText(currentQ);
@@ -581,7 +266,7 @@ export default function App() {
         return;
       }
 
-      // ── Awaiting reset choice ─────────────────────────────────────────────
+      // Awaiting reset choice
       if (awaitingResetChoice && topic) {
         let resMessage = "";
         let newModIdx = moduleIndex;
@@ -654,11 +339,40 @@ export default function App() {
         return;
       }
 
+      // ── Comparison request ────────────────────────────────────────────────
+      if (intent.is_comparison_request) {
+        const compRes = await apiPost("/api/compare", { user_text: userMessage });
+        
+        let comparisonText = "Comparison unavailable.";
+        if (compRes && compRes.comparison) {
+          comparisonText = typeof compRes.comparison === 'string' 
+            ? compRes.comparison 
+            : JSON.stringify(compRes.comparison);
+        }
+        
+        // Get the lesson content from the knowledge base
+        const courseRes = await fetchAPI(`/api/course/${topic}`);
+        const modulesList = courseRes.modules || [];
+        const currentLessonContent = modulesList[moduleIndex]?.submodules[lessonIndex]?.content || "";
+        const { lesson, funFact } = parseLesson(currentLessonContent);
+        
+        // Build full lesson block with question
+        const qText = formatQuestionText(currentQ);
+        const lessonIntro = "Let's get back to where we left off 📚";
+        const funFactPart = funFact ? `\n\n💡 **Fun Fact:** ${funFact}` : "";
+        const lessonPart = `${lessonIntro}\n\n🧠 **Here is something interesting to learn**\n${lesson}${funFactPart}\n\n${qText}`;
+        
+        const fullResponse = `${comparisonText}\n\n${lessonPart}`;
+        
+        reply(fullResponse, { currentQ });
+        setIsLoading(false);
+        return;
+      }
+      
       // ── Topic selection ───────────────────────────────────────────────────
       if (intent.is_topic_selection && newTopic) {
         const courseRes = await fetchAPI(`/api/course/${newTopic}`);
 
-        // Restore saved progress if the user has been to this topic before
         const savedProgress = active.topicProgress?.[newTopic];
         const modIdx = savedProgress?.moduleIndex ?? 0;
         const lesIdx = savedProgress?.lessonIndex ?? 0;
@@ -688,8 +402,7 @@ export default function App() {
           chatHistory: [...newHistory, { role: "assistant", content: fullWelcome }],
           updatedAt: Date.now(),
         });
-        
-        // Log the assistant reply with the new topic context
+
         logMessage("assistant", fullWelcome, newTopic);
         setIsLoading(false);
         return;
@@ -782,7 +495,6 @@ export default function App() {
 
           const feedbackPart = `${headerStatus}${moduleTransitionText}`;
           const lessonPart = assembleLessonBlock(nextLesson, nextFunFact, nextQData);
-
           const answerText = `${feedbackPart}\n\n${lessonPart}`;
 
           patchActive({
@@ -792,7 +504,7 @@ export default function App() {
             chatHistory: [...newHistory, { role: "assistant", content: answerText }],
             updatedAt: Date.now(),
           });
-          
+
           logMessage("assistant", answerText);
         } else {
           reply(
@@ -805,9 +517,9 @@ export default function App() {
         return;
       }
 
-      // ── Fallback ──────────────────────────────────────────────────────────
+      // ── Fallback (shouldn't reach here if quiz is active) ──────────────────
       reply(
-        "I didn't quite catch that. Please tell me which topic you'd like to explore: Solar, Wind, Hydropower, or Geothermal."
+        "I didn't quite catch that. Please answer the quiz question or type a command like reset, retry, or summarize."
       );
       setIsLoading(false);
       return;
@@ -815,32 +527,16 @@ export default function App() {
       reply(`❌ Connection error: ${e.message}`);
       setIsLoading(false);
     }
-
     setIsLoading(false);
-    // Focus will be restored by the isLoading useEffect
   };
 
-  // ── Multi-track progress bars ───────────────────────────────────────────────
-  const TRACK_COLORS = {
-    solar: "#f59e0b",
-    wind: "#3b82f6",
-    hydro: "#06b6d4",
-    hydropower: "#06b6d4",
-    geothermal: "#ef4444",
-  };
-  const TRACK_LABELS = {
-    solar: "Solar",
-    wind: "Wind",
-    hydro: "Hydro",
-    hydropower: "Hydro",
-    geothermal: "Geo",
-  };
-  const calcProgress = (mIdx, lIdx) =>
-    Math.min(100, ((mIdx * 5 + lIdx + 1) / 15) * 100);
+  // ── Multi-track progress loops ──────────────────────────────────────────────
+  const TRACK_COLORS = { solar: "#f59e0b", wind: "#3b82f6", hydro: "#06b6d4", hydropower: "#06b6d4", geothermal: "#ef4444" };
+  const TRACK_LABELS = { solar: "Solar", wind: "Wind", hydro: "Hydro", hydropower: "Hydro", geothermal: "Geo" };
+  const calcProgress = (mIdx, lIdx) => Math.min(100, ((mIdx * 5 + lIdx + 1) / 15) * 100);
 
   const trackBars = useMemo(() => {
     const tp = active.topicProgress || {};
-    // Build list from topicProgress, using live values for the current topic
     const bars = [];
     const seen = new Set();
     for (const [t, prog] of Object.entries(tp)) {
@@ -874,46 +570,29 @@ export default function App() {
     onClose: () => setSidebarOpen(false),
   };
 
-  // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className={`app-shell${sidebarOpen ? "" : " sidebar-closed"}`}>
-      {/* Desktop Sidebar */}
       <ChatSidebar className="desktop-sidebar" {...sidebarProps} />
 
-      {/* Mobile Sidebar overlay */}
-      {sidebarOpen && (
-        <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
-      )}
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
       {sidebarOpen && (
         <div className="sidebar-mobile">
           <ChatSidebar {...sidebarProps} />
         </div>
       )}
 
-      {/* Sidebar re-open button */}
       {!sidebarOpen && (
-        <button
-          type="button"
-          className="sidebar-reopen-btn"
-          onClick={() => setSidebarOpen(true)}
-          aria-label="Open sidebar"
-        >
+        <button type="button" className="sidebar-reopen-btn" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
           <Icon name="left_panel_open" size={20} />
         </button>
       )}
 
-      {/* Main chat area */}
       <div className="chat-main">
-        {/* Header */}
         <header className="chat-header">
           <div className="chat-header-left">
             {topic && (
               <span className="header-topic-icon">
-                <Icon
-                  name={TOPIC_ICON_NAMES[topic] || "school"}
-                  size={20}
-                  filled
-                />
+                <Icon name={TOPIC_ICON_NAMES[topic] || "school"} size={20} filled />
               </span>
             )}
             <div>
@@ -929,44 +608,24 @@ export default function App() {
             {trackBars.length > 0 && (
               <div className="multi-track-wrap">
                 {trackBars.map((bar) => (
-                  <div
-                    key={bar.topic}
-                    className={`module-track${bar.isCurrent ? " current" : ""}`}
-                  >
-                    <span
-                      className="module-track-topic"
-                      style={{ color: bar.color }}
-                    >
-                      {bar.label}
-                    </span>
+                  <div key={bar.topic} className={`module-track${bar.isCurrent ? " current" : ""}`}>
+                    <span className="module-track-topic" style={{ color: bar.color }}>{bar.label}</span>
                     <div className="module-track-bar">
-                      <div
-                        className="module-track-fill"
-                        style={{ width: `${bar.pct}%`, background: bar.color }}
-                      />
+                      <div className="module-track-fill" style={{ width: `${bar.pct}%`, background: bar.color }} />
                     </div>
-                    <span className="module-track-label">
-                      M{bar.mIdx + 1}·L{bar.lIdx + 1}
-                    </span>
+                    <span className="module-track-label">M{bar.mIdx + 1}·L{bar.lIdx + 1}</span>
                   </div>
                 ))}
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => setDarkMode((v) => !v)}
-              className="icon-btn mobile-only"
-              aria-label="Toggle theme"
-            >
+            <button type="button" onClick={() => setDarkMode((v) => !v)} className="icon-btn mobile-only" aria-label="Toggle theme">
               <Icon name={darkMode ? "light_mode" : "dark_mode"} size={22} />
             </button>
           </div>
         </header>
 
-        {/* Messages */}
         <section className="chat-messages">
           <div className="chat-inner">
-            {/* Empty state */}
             {!topic && chatHistory.length <= 1 && (
               <div className="empty-state">
                 <div className="empty-state-icon">
@@ -976,51 +635,40 @@ export default function App() {
                 <p className="empty-state-bio" style={{ margin: "0.5rem 0 1rem 0", fontSize: "0.95rem", opacity: 0.8, textAlign: "center", maxWidth: "480px" }}>
                   Your friendly AI tutor for renewable energy. Ditch the boring textbooks — let's learn in an interactive, gamified way! ⚡
                 </p>
-                <p className="empty-state-sub" style={{ marginBottom: "1.5rem" }}>
-                  Choose and type a topic below to begin.
-                </p>
+                <p className="empty-state-sub" style={{ marginBottom: "1.5rem" }}>Choose and type a topic below to begin.</p>
                 <div className="topic-cards-row">
                   {TOPIC_CARDS.map((item) => (
-                    <div key={item.label} className="topic-card" style={{ "--card-accent": item.accent }}>
+                    <button type="button" key={item.label} className="topic-card" style={{ "--card-accent": item.accent }} onClick={() => sendMessage(item.label)}>
                       <img src={item.img} alt={item.label} className="topic-card-img" />
                       <span className="topic-card-label">{item.label}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Message list */}
             <div className="message-list">
-              {(!topic && chatHistory.length <= 1 ? [] : chatHistory).map(
-                (msg, idx) => (
-                  <div
-                    key={`${activeId}-${idx}`}
-                    className={`message-row ${msg.role}`}
-                  >
-                    {msg.role === "assistant" && (
-                      <div className="message-avatar assistant">
-                        <Icon name="smart_toy" size={18} filled />
-                      </div>
-                    )}
-                    <div className="message-stack">
-                      <span className="message-sender">
-                        {msg.role === "assistant" ? "EcoQuest" : "You"}
-                      </span>
-                      <div className={`message-bubble ${msg.role}`}>
-                        <MessageContent text={msg.content} />
-                      </div>
+              {(!topic && chatHistory.length <= 1 ? [] : chatHistory).map((msg, idx) => (
+                <div key={`${activeId}-${idx}`} className={`message-row ${msg.role}`}>
+                  {msg.role === "assistant" && (
+                    <div className="message-avatar assistant">
+                      <Icon name="smart_toy" size={18} filled />
                     </div>
-                    {msg.role === "user" && (
-                      <div className="message-avatar user">
-                        <Icon name="person" size={18} />
-                      </div>
-                    )}
+                  )}
+                  <div className="message-stack">
+                    <span className="message-sender">{msg.role === "assistant" ? "EcoQuest" : "You"}</span>
+                    <div className={`message-bubble ${msg.role}`}>
+                      <MessageContent text={msg.content} />
+                    </div>
                   </div>
-                )
-              )}
+                  {msg.role === "user" && (
+                    <div className="message-avatar user">
+                      <Icon name="person" size={18} />
+                    </div>
+                  )}
+                </div>
+              ))}
 
-              {/* Thinking indicator */}
               {isLoading && (
                 <div className="message-row assistant">
                   <div className="message-avatar assistant">
@@ -1030,27 +678,19 @@ export default function App() {
                     <span className="message-sender">EcoQuest</span>
                     <div className="message-bubble assistant thinking">
                       <span className="typing-label">Thinking</span>
-                      <span className="typing-dots inline">
-                        <span />
-                        <span />
-                        <span />
-                      </span>
+                      <span className="typing-dots inline"><span /><span /><span /></span>
                     </div>
                   </div>
                 </div>
               )}
             </div>
-
             <div ref={messagesEndRef} />
           </div>
         </section>
 
-        {/* Composer / input area */}
         <footer className="composer-wrap">
           <div className="composer-fade" aria-hidden="true" />
           <div className="composer-inner">
-
-
             <div className={`composer${isLoading ? " disabled" : ""}`}>
               <textarea
                 ref={inputRef}
@@ -1063,28 +703,16 @@ export default function App() {
                     sendMessage();
                   }
                 }}
-                placeholder={
-                  topic
-                    ? "Type your reply…"
-                    : "Try Solar, Wind, Hydro, or Geothermal…"
-                }
+                placeholder={topic ? "Type your reply…" : "Try Solar, Wind, Hydro, or Geothermal…"}
                 className="composer-input"
                 disabled={isLoading}
               />
-              <button
-                type="button"
-                onClick={() => sendMessage()}
-                disabled={isLoading || !inputText.trim()}
-                className="send-btn"
-                aria-label="Send message"
-              >
+              <button type="button" onClick={() => sendMessage()} disabled={isLoading || !inputText.trim()} className="send-btn" aria-label="Send message">
                 <Icon name="arrow_upward" size={20} />
               </button>
             </div>
-
             <p className="composer-hint">
-              <Icon name="keyboard_return" size={14} />
-              Enter to send · Shift+Enter for new line · Progress saves automatically
+              <Icon name="keyboard_return" size={14} /> Enter to send · Shift+Enter for new line · Progress saves automatically
             </p>
           </div>
         </footer>
