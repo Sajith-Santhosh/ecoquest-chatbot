@@ -138,50 +138,83 @@ export function MessageList({
   onHintChoice,
   onAnswerChoice,
 }) {
+  const lastMsg = chatHistory[chatHistory.length - 1];
+  const isErrorState =
+    currentQ?.type === "error" ||
+    (lastMsg &&
+      lastMsg.role === "assistant" &&
+      (lastMsg.content.includes("taking a quick nap") || lastMsg.content.includes("retry")));
+
   return (
     <div className="message-list">
-      {chatHistory.map((msg, idx) => (
-        <div key={`${activeId}-${idx}`} className={`message-row ${msg.role}`}>
-          {msg.role === "assistant" && (
-            <div className="message-avatar assistant">
-              <Icon name="smart_toy" size={18} filled />
-            </div>
-          )}
-          <div className="message-stack">
-            <span className="message-sender">{msg.role === "assistant" ? "EcoQuest" : "You"}</span>
-            <div className={`message-bubble ${msg.role}`}>
-              <MessageContent text={msg.content} />
-              {msg.role === "assistant" && awaitingHintChoice && idx === chatHistory.length - 1 && (
-              <div className="hint-choice-actions">
-                <button type="button" onClick={() => onHintChoice("reexplain")} className="hint-choice-btn">
-                  <span aria-hidden="true">🧠</span>
-                  <span>Re-explain</span>
-                </button>
-                <button type="button" onClick={() => onHintChoice("go back to current question")} className="hint-choice-btn secondary">
-                  <span aria-hidden="true">🎯</span>
-                  <span>Current question</span>
-                </button>
+      {chatHistory.map((msg, idx) => {
+        const isLastMsg = idx === chatHistory.length - 1;
+        return (
+          <div key={`${activeId}-${idx}`} className={`message-row ${msg.role}`}>
+            {msg.role === "assistant" && (
+              <div className="message-avatar assistant">
+                <Icon name="smart_toy" size={18} filled />
               </div>
             )}
-            {msg.role === "assistant" && !awaitingHintChoice && idx === chatHistory.length - 1 &&
-              currentQ && ["multiple_choice", "true_false"].includes(currentQ.type) && (
-                <div className={`answer-choice-actions ${currentQ.type === "true_false" ? "two" : ""}`}>
-                  {currentQ.options.map((option) => (
-                    <button type="button" key={option} onClick={() => onAnswerChoice(option)} className="answer-choice-btn">
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="message-stack">
+              <span className="message-sender">{msg.role === "assistant" ? "EcoQuest" : "You"}</span>
+              <div className={`message-bubble ${msg.role}`}>
+                <MessageContent text={msg.content} />
+                {msg.role === "assistant" && isLastMsg && (
+                  <>
+                    {isErrorState ? (
+                      <div className="answer-choice-actions">
+                        <button
+                          type="button"
+                          onClick={() => onAnswerChoice("retry")}
+                          className="answer-choice-btn"
+                          style={{
+                            borderColor: "var(--error, #ef4444)",
+                            color: "var(--error, #ef4444)",
+                            background: "rgba(239, 68, 68, 0.08)",
+                          }}
+                        >
+                          <span aria-hidden="true" style={{ marginRight: "0.25rem" }}>🔄</span>
+                          <span>Retry</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        {awaitingHintChoice && (
+                          <div className="hint-choice-actions">
+                            <button type="button" onClick={() => onHintChoice("reexplain")} className="hint-choice-btn">
+                              <span aria-hidden="true">🧠</span>
+                              <span>Re-explain</span>
+                            </button>
+                            <button type="button" onClick={() => onHintChoice("go back to current question")} className="hint-choice-btn secondary">
+                              <span aria-hidden="true">🎯</span>
+                              <span>Current question</span>
+                            </button>
+                          </div>
+                        )}
+                        {!awaitingHintChoice && currentQ && ["multiple_choice", "true_false"].includes(currentQ.type) && (
+                          <div className={`answer-choice-actions ${currentQ.type === "true_false" ? "two" : ""}`}>
+                            {currentQ.options.map((option) => (
+                              <button type="button" key={option} onClick={() => onAnswerChoice(option)} className="answer-choice-btn">
+                                {option}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
+            {msg.role === "user" && (
+              <div className="message-avatar user">
+                <Icon name="person" size={18} />
+              </div>
+            )}
           </div>
-          {msg.role === "user" && (
-            <div className="message-avatar user">
-              <Icon name="person" size={18} />
-            </div>
-          )}
-        </div>
-      ))}
+        );
+      })}
 
       {isLoading && (
         <div className="message-row assistant">

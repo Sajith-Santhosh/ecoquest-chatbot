@@ -1,11 +1,42 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import json
 import os
-from sqlalchemy.orm import Session
+import re
 from utils.llm import generate_question, evaluate_answer
-from utils.db import get_db, ChatLog
+
+def split_into_sentences(text: str) -> list[str]:
+    if not text:
+        return []
+    normalized = text.replace("—", ".")
+    raw_parts = re.split(r"([.!?]\s+)", normalized)
+    
+    sentences = []
+    current_sentence = ""
+    
+    ends_with_abbr = re.compile(r"\b(?:[A-Za-z]\.|U\.S|U\.\s*S|e\.g|i\.e|Dr|Mr|Mrs|Ms|vs|etc)\.?\s*$", re.IGNORECASE)
+    
+    for part in raw_parts:
+        if not part:
+            continue
+        if re.match(r"^[.!?]\s*$", part):
+            current_sentence += part
+        else:
+            if current_sentence:
+                trimmed = current_sentence.strip()
+                if ends_with_abbr.search(trimmed):
+                    current_sentence += part
+                    continue
+                sentences.append(trimmed)
+                current_sentence = part
+            else:
+                current_sentence = part
+                
+    if current_sentence.strip():
+        sentences.append(current_sentence.strip())
+        
+    return [s for s in sentences if s]
 
 app = FastAPI(title="EcoQuest API")
 
@@ -30,13 +61,6 @@ class EvaluationRequest(BaseModel):
 
 class IntentRequest(BaseModel):
     user_text: str
-
-class LogRequest(BaseModel):
-    pid: str | None = None
-    session_id: str
-    topic: str | None = None
-    role: str
-    content: str
 
 class ComparisonRequest(BaseModel):
     user_text: str
@@ -79,8 +103,8 @@ def api_generate_question(req: GenerateQuestionRequest):
         content = current_lesson["content"]
         
         # Split into sentences and keep the first two
-        sentences = [s.strip() for s in content.replace("—", ".").split(".") if s.strip()]
-        lesson_content = ". ".join(sentences[:2]) + "." if sentences else ""
+        sentences = split_into_sentences(content)
+        lesson_content = " ".join(sentences[:2]) if sentences else ""
     except IndexError:
         raise HTTPException(status_code=400, detail="Topic completed or invalid index position.")
 
@@ -97,36 +121,6 @@ def api_classify_intent(req: IntentRequest):
     from utils.intent import classify_intent
     return classify_intent(req.user_text)
 
-@app.post("/api/log")
-def log_message(req: LogRequest, db: Session = Depends(get_db)):
-    """Logs a single chat message for research purposes. Fire-and-forget from frontend."""
-    entry = ChatLog(
-        pid=req.pid,
-        session_id=req.session_id,
-        topic=req.topic,
-        role=req.role,
-        content=req.content,
-    )
-    db.add(entry)
-    db.commit()
-    return {"status": "ok"}
-    
-@app.get("/api/logs/export")
-def export_logs(db: Session = Depends(get_db)):
-    """Dumps all chat logs as JSON for the professor to download research data."""
-    logs = db.query(ChatLog).order_by(ChatLog.timestamp).all()
-    return [
-        {
-            "id": log.id,
-            "pid": log.pid,
-            "session_id": log.session_id,
-            "topic": log.topic,
-            "role": log.role,
-            "content": log.content,
-            "timestamp": log.timestamp.isoformat() if log.timestamp else None,
-        }
-        for log in logs
-    ]
 @app.post("/api/compare")
 def api_generate_comparison(req: ComparisonRequest):
     """Generates a comparison between energy sources."""

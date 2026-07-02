@@ -44,12 +44,6 @@ export default function App() {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  // Read participant ID from URL once on mount
-  const [pid] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("pid") || null;
-  });
-
   // Active session
   const active = useMemo(
     () => sessions.find((s) => s.id === activeId) || sessions[0],
@@ -65,19 +59,6 @@ export default function App() {
     awaitingResetChoice,
     awaitingHintChoice,
   } = active;
-
-  // Fire-and-forget log to backend
-  const logMessage = (role, content, customTopic = active.topic) => {
-    apiPost("/api/log", {
-      pid,
-      session_id: active.id,
-      topic: customTopic || null,
-      role,
-      content,
-    }).catch((error) => {
-      console.error("Chat log save failed:", error);
-    });
-  };
 
   // ── Persist everything ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -175,14 +156,12 @@ export default function App() {
     const userMessageClean = userMessage.toLowerCase();
 
     patchActive({ chatHistory: newHistory });
-    logMessage("user", userMessage);
 
     const reply = (content, extra = {}, customTopic = topic) => {
       patchActive({
         chatHistory: [...newHistory, { role: "assistant", content }],
         ...extra,
       });
-      logMessage("assistant", content, customTopic);
     };
 
     try {
@@ -232,7 +211,6 @@ export default function App() {
             updatedAt: Date.now(),
           });
 
-          logMessage("assistant", fullWelcome, selectedTopic);
         } catch (e) {
           reply(`❌ Failed to load topic: ${e.message}`);
         }
@@ -462,7 +440,6 @@ export default function App() {
           updatedAt: Date.now(),
         });
 
-        logMessage("assistant", fullWelcome, newTopic);
         setIsLoading(false);
         return;
       }
@@ -479,7 +456,9 @@ export default function App() {
             const submodulesCovered = currentModuleData.submodules.slice(0, lIdx + 1);
             const summaryParagraphs = submodulesCovered.map((sub) => {
               const sentences = splitIntoSentences(sub.content);
-              return `• **${sub.title || "Lesson"}**: ${sentences.slice(0, 2).join(" ")}.`;
+              const summaryText = sentences.slice(0, 2).join(" ");
+              const suffix = /[.!?]$/.test(summaryText) ? "" : ".";
+              return `• **${sub.title || "Lesson"}**: ${summaryText}${suffix}`;
             });
             revisionBlock = `📚 **Here is a quick recap of what we've covered in Module ${mIdx + 1} so far:**\n\n${summaryParagraphs.join("\n\n")}`;
           } catch {
@@ -532,8 +511,13 @@ export default function App() {
 
         if (nextModIdx < modulesList.length) {
           let moduleTransitionText = "";
-          if (isCorrect && nextModIdx > moduleIndex) {
-            moduleTransitionText = `\n\nLet's start with Module ${nextModIdx + 1}! 🎉`;
+          if (nextModIdx > moduleIndex) {
+            const trackName = topic.charAt(0).toUpperCase() + topic.slice(1);
+            const starColorName = topic === "wind" ? "Green" : (topic === "solar" ? "Yellow" : (topic === "hydro" ? "Cyan" : "Red"));
+            moduleTransitionText = `\n\n🏆 **Module Completed!**\n` +
+              `Congratulations, you've finished **Module ${moduleIndex + 1}** of the ${trackName} energy course! 🎉\n` +
+              `✨ You earned a **${starColorName} Star** ⭐ for completing it!\n\n` +
+              `👉 **Welcome to Module ${nextModIdx + 1}!** Let's keep the momentum going! 🚀`;
           }
 
           const nextLessonContent = modulesList[nextModIdx]?.submodules[nextLesIdx]?.content || "";
@@ -564,12 +548,25 @@ export default function App() {
             updatedAt: Date.now(),
           });
 
-          logMessage("assistant", answerText);
         } else {
-          reply(
-            `${headerStatus}\n\n🏆 **Course Complete!** You've finished the entire ${topic} track.\n\nType **start from scratch** to choose your restart path!`,
-            { currentQ: null }
-          );
+          const trackName = topic.charAt(0).toUpperCase() + topic.slice(1);
+          const starColorName = topic === "wind" ? "Green" : (topic === "solar" ? "Yellow" : (topic === "hydro" ? "Cyan" : "Red"));
+          
+          const completionText = `\n\n🏆 **Course Completed!**\n` +
+            `Congratulations! You've successfully finished the final module (**Module ${moduleIndex + 1}**) and completed the entire ${trackName} energy track! 🎓🎉\n` +
+            `✨ You earned a **${starColorName} Star** ⭐ for completing this module!\n\n` +
+            `Type **start from scratch** to choose your restart path!`;
+          
+          const fullContent = `${headerStatus}${completionText}`;
+          
+          patchActive({
+            moduleIndex: nextModIdx,
+            lessonIndex: nextLesIdx,
+            currentQ: null,
+            chatHistory: [...newHistory, { role: "assistant", content: fullContent }],
+            updatedAt: Date.now(),
+          });
+          
         }
 
         setIsLoading(false);
@@ -590,8 +587,9 @@ export default function App() {
   };
 
   // ── Multi-track progress loops ──────────────────────────────────────────────
-  const TRACK_COLORS = { solar: "#f59e0b", wind: "#3b82f6", hydro: "#06b6d4", hydropower: "#06b6d4", geothermal: "#ef4444" };
+  const TRACK_COLORS = { solar: "#f59e0b", wind: "#10b981", hydro: "#06b6d4", hydropower: "#06b6d4", geothermal: "#ef4444" };
   const TRACK_LABELS = { solar: "Solar", wind: "Wind", hydro: "Hydro", hydropower: "Hydro", geothermal: "Geo" };
+  const TRACK_MODULES_COUNT = { solar: 6, wind: 5, hydro: 5, geothermal: 6 };
   const calcProgress = (mIdx, lIdx) => Math.min(100, ((mIdx * 5 + lIdx + 1) / 15) * 100);
 
   const trackBars = useMemo(() => {
@@ -609,7 +607,7 @@ export default function App() {
         topic: t,
         label: TRACK_LABELS[t] || t,
         color: TRACK_COLORS[t] || "var(--accent)",
-        pct: calcProgress(mIdx, lIdx),
+        pct: mIdx >= (TRACK_MODULES_COUNT[t] || 5) ? 100 : calcProgress(mIdx, lIdx),
         mIdx,
         lIdx,
         isCurrent,
@@ -617,6 +615,38 @@ export default function App() {
     }
     return bars;
   }, [active.topicProgress, topic, moduleIndex, lessonIndex]);
+
+  const earnedStars = useMemo(() => {
+    const stars = [];
+    const topics = ["solar", "wind", "hydro", "geothermal"];
+    const progress = active?.topicProgress || {};
+    
+    topics.forEach((t) => {
+      const isCurrent = t === topic;
+      let mIdx = 0;
+      if (isCurrent) {
+        mIdx = moduleIndex;
+      } else if (progress[t]) {
+        mIdx = progress[t].moduleIndex;
+      } else if (t === "hydro" && progress["hydropower"]) {
+        mIdx = progress["hydropower"].moduleIndex;
+      }
+      
+      const color = TRACK_COLORS[t] || "var(--accent)";
+      const maxModules = TRACK_MODULES_COUNT[t] || 5;
+      const completedModules = Math.min(mIdx, maxModules);
+      
+      for (let i = 0; i < completedModules; i++) {
+        stars.push({
+          topic: t,
+          moduleNumber: i + 1,
+          color,
+        });
+      }
+    });
+    
+    return stars;
+  }, [active?.topicProgress, topic, moduleIndex]);
 
   const sidebarProps = {
     sessions,
@@ -658,11 +688,21 @@ export default function App() {
               <div className="chat-header-title">{deriveTitle(active)}</div>
               <div className="chat-header-sub">
                 {topic
-                  ? `${topic.charAt(0).toUpperCase() + topic.slice(1)} · Module ${moduleIndex + 1} · Lesson ${lessonIndex + 1}`
+                  ? (moduleIndex >= (TRACK_MODULES_COUNT[topic] || 5)
+                      ? `${topic.charAt(0).toUpperCase() + topic.slice(1)} · Track Completed! 🎓`
+                      : `${topic.charAt(0).toUpperCase() + topic.slice(1)} · Module ${moduleIndex + 1} · Lesson ${lessonIndex + 1}`)
                   : "Renewable energy learning assistant"}
               </div>
             </div>
           </div>
+
+          <div className="chat-header-center">
+            <div className="header-stars-badge">
+              <Icon name="grade" size={18} className="star-icon-global" filled />
+              <span className="star-count-text">{earnedStars.length} {earnedStars.length === 1 ? "Star" : "Stars"}</span>
+            </div>
+          </div>
+
           <div className="chat-header-right">
             {trackBars.length > 0 && (
               <div className="multi-track-wrap">
@@ -672,7 +712,9 @@ export default function App() {
                     <div className="module-track-bar">
                       <div className="module-track-fill" style={{ width: `${bar.pct}%`, background: bar.color }} />
                     </div>
-                    <span className="module-track-label">M{bar.mIdx + 1}·L{bar.lIdx + 1}</span>
+                    <span className="module-track-label">
+                      {bar.pct >= 100 ? "Done" : `M${bar.mIdx + 1}·L${bar.lIdx + 1}`}
+                    </span>
                   </div>
                 ))}
               </div>

@@ -21,7 +21,7 @@ QUESTION_SYSTEM_PROMPT = """You are a quiz and mini-game generator for EcoQuest.
 Given the provided lesson content, generate ONE question or mini-game challenge.
 
 CRITICAL SELECTION RULE:
-You MUST pick randomly and evenly across all 4 available game formats. Do not bias toward multiple choice. Every single game format has an equal chance of being selected.
+You MUST pick randomly and evenly across all 4 available game formats. Do not bias toward any single type of game. Every single game format has an equal chance of being selected.
 
 CRITICAL CONTENT RULES:
 1. The question, options, and correct answers MUST be derived ONLY and directly from the provided text.
@@ -41,13 +41,13 @@ AVAILABLE GAME TYPES & STRUCTURAL SCHEMAS:
   -> Set "options": ["True", "False"]
   -> Set "correct_answer": "True" or "False"
 
-- "fill_in_blank": A sentence directly from or based on the text with a single critical keyword replaced by 6 dashes (e.g., "______").
+- "fill_in_blank": A sentence directly from or based on the text with a single critical keyword replaced by exactly 6 underscores "______". You MUST include the 6 underscores "______" in the "question" string where the missing word should go (e.g., "Solar energy comes from the ______.").
   -> Set "options": []
-  -> Set "correct_answer": The exact missing word or short phrase.
+  -> Set "correct_answer": The exact missing word.
 
 - "one_word": A direct question requiring a single-word or short answer.
   -> Set "options": []
-  -> Set "correct_answer": The exact single-word or phrase.
+  -> Set "correct_answer": The exact single-word.
 
 
 Respond ONLY with valid JSON. Format:
@@ -71,7 +71,7 @@ Determine which category the user's answer falls into and write your feedback ba
 2. **Incorrect Answer** (when they tried to answer but got it wrong):
    - Tell them it's not quite right, reassure them ("don't worry, we're here to learn!"), and explain why.
    
-3. **Unrelated/Off-topic Answer** (e.g. asking "who is Virat Kohli", talking about pizza, etc.):
+3. **Unrelated/Off-topic Answer** (e.g. asking "who is Virat Kohli", talking about pizza, talking about any topic related to sports or movies or politics etc.):
    - Gently guide them back to the topic ("Please stick to our clean energy topics, I'll provide the correct answer this time!") and briefly explain.
    
 4. **"I don't know" / Skip / Blank Answer** (e.g. "i don't know", "skip", "no idea", "unsure"):
@@ -82,8 +82,7 @@ CRITICAL FEEDBACK FORMAT RULES:
 2. Avoid any robotic, academic, or textbook tone. Never include long explanations or math/formula details.
 3. Be extremely lenient with minor spelling, capitalization, or phrasing variations.
 4. The final sentence MUST be an engaging hook to keep the user interested. Choose one of these styles randomly:
-   - A realistic everyday example related to the topic.
-   - A quick relevant statistic.
+
    - A surprising "Did you know?" style trivia fact.
 
 Respond ONLY with valid JSON. Format:

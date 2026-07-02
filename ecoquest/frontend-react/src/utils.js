@@ -17,7 +17,7 @@ export const TOPIC_CARDS = [
   {
     label: "Wind",
     img: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80",
-    accent: "#3b82f6",
+    accent: "#10b981",
   },
   {
     label: "Hydro",
@@ -146,22 +146,54 @@ export function formatRelativeTime(ts) {
 
 // ─── Text Parsing & Lesson Builders ─────────────────────────────────────────
 export const splitIntoSentences = (text) => {
-  return String(text)
-    .replace(/—/g, ".")
-    .split(".")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  if (!text) return [];
+  const normalized = String(text).replace(/—/g, ".");
+  
+  // Split on punctuation followed by whitespace, keeping the punctuation
+  const rawParts = normalized.split(/([.!?]\s+)/);
+  
+  const sentences = [];
+  let currentSentence = "";
+  
+  const endsWithAbbr = /\b(?:[A-Za-z]\.|U\.S|U\.\s*S|e\.g|i\.e|Dr|Mr|Mrs|Ms|vs|etc)\.?\s*$/i;
+  
+  for (let i = 0; i < rawParts.length; i++) {
+    const part = rawParts[i];
+    if (part === undefined || part === null) continue;
+    
+    if (/^[.!?]\s*$/.test(part)) {
+      currentSentence += part;
+    } else {
+      if (currentSentence) {
+        const trimmed = currentSentence.trim();
+        if (endsWithAbbr.test(trimmed)) {
+          currentSentence += part;
+          continue;
+        }
+        sentences.push(currentSentence.trim());
+        currentSentence = part;
+      } else {
+        currentSentence = part;
+      }
+    }
+  }
+  
+  if (currentSentence.trim()) {
+    sentences.push(currentSentence.trim());
+  }
+  
+  return sentences.filter(Boolean);
 };
 
 export const extractShortenedFact = (content) => {
   const sentences = splitIntoSentences(content);
-  return sentences.length > 0 ? sentences.slice(0, 2).join(". ") + "." : "";
+  return sentences.slice(0, 2).join(" ");
 };
 
 export const parseLesson = (content) => {
   const sentences = splitIntoSentences(content);
-  const lesson = sentences.slice(0, 2).join(". ") + (sentences.length > 0 ? "." : "");
-  const funFact = sentences.length > 2 ? sentences[2] + "." : "";
+  const lesson = sentences.slice(0, 2).join(" ");
+  const funFact = sentences.length > 2 ? sentences[2] : "";
   return { lesson, funFact };
 };
 
