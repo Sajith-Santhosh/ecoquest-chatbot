@@ -52,6 +52,7 @@ export default function App() {
 
  const {
     chatHistory,
+    mode = "learn",
     topic,
     moduleIndex,
     lessonIndex,
@@ -144,6 +145,16 @@ export default function App() {
     });
   };
 
+  const switchMode = (nextMode) => {
+    if (nextMode === mode) return;
+    patchActive({
+      mode: nextMode,
+      awaitingResetChoice: false,
+      awaitingHintChoice: false,
+      currentQ: nextMode === "conversation" ? null : currentQ,
+    });
+  };
+
   // ── Core send logic ─────────────────────────────────────────────────────────
   const sendMessage = async (forcedMessage = null) => {
     const userMessage = (forcedMessage ?? inputText).trim();
@@ -165,6 +176,17 @@ export default function App() {
     };
 
     try {
+      if (mode === "conversation") {
+        const conversation = await apiPost("/api/conversation", { user_text: userMessage });
+        reply(conversation.reply || "I could not generate a response right now. Please try again.", {
+          currentQ: null,
+          awaitingResetChoice: false,
+          awaitingHintChoice: false,
+        });
+        setIsLoading(false);
+        return;
+      }
+
       // ── PHASE 1: First message only (no topic selected yet) ───────────────────
       // User MUST type: solar, wind, hydro/hydropower, or geothermal
       if (!topic) {
@@ -679,7 +701,7 @@ export default function App() {
       <div className="chat-main">
         <header className="chat-header">
           <div className="chat-header-left">
-            {topic && (
+            {mode === "learn" && topic && (
               <span className="header-topic-icon">
                 <Icon name={TOPIC_ICON_NAMES[topic] || "school"} size={20} filled />
               </span>
@@ -687,7 +709,9 @@ export default function App() {
             <div>
               <div className="chat-header-title">{deriveTitle(active)}</div>
               <div className="chat-header-sub">
-                {topic
+                {mode === "conversation"
+                  ? "Conversation mode · Ask anything"
+                  : topic
                   ? (moduleIndex >= (TRACK_MODULES_COUNT[topic] || 5)
                       ? `${topic.charAt(0).toUpperCase() + topic.slice(1)} · Track Completed! 🎓`
                       : `${topic.charAt(0).toUpperCase() + topic.slice(1)} · Module ${moduleIndex + 1} · Lesson ${lessonIndex + 1}`)
@@ -697,14 +721,32 @@ export default function App() {
           </div>
 
           <div className="chat-header-center">
-            <div className="header-stars-badge">
-              <Icon name="grade" size={18} className="star-icon-global" filled />
-              <span className="star-count-text">{earnedStars.length} {earnedStars.length === 1 ? "Star" : "Stars"}</span>
+            <div className="mode-switch">
+              <button
+                type="button"
+                className={`mode-switch-btn${mode === "learn" ? " active" : ""}`}
+                onClick={() => switchMode("learn")}
+              >
+                Learn
+              </button>
+              <button
+                type="button"
+                className={`mode-switch-btn${mode === "conversation" ? " active" : ""}`}
+                onClick={() => switchMode("conversation")}
+              >
+                Conversation
+              </button>
             </div>
+            {mode === "learn" && (
+              <div className="header-stars-badge">
+                <Icon name="grade" size={18} className="star-icon-global" filled />
+                <span className="star-count-text">{earnedStars.length} {earnedStars.length === 1 ? "Star" : "Stars"}</span>
+              </div>
+            )}
           </div>
 
           <div className="chat-header-right">
-            {trackBars.length > 0 && (
+            {mode === "learn" && trackBars.length > 0 && (
               <div className="multi-track-wrap">
                 {trackBars.map((bar) => (
                   <div key={bar.topic} className={`module-track${bar.isCurrent ? " current" : ""}`}>
@@ -727,7 +769,7 @@ export default function App() {
 
         <section className="chat-messages">
           <div className="chat-inner">
-            {!topic && chatHistory.length <= 1 && (
+            {mode === "learn" && !topic && chatHistory.length <= 1 && (
               <div className="empty-state">
                 <div className="empty-state-icon">
                   <Icon name="energy_savings_leaf" size={40} filled />
@@ -747,13 +789,32 @@ export default function App() {
                 </div>
               </div>
             )}
+            {mode === "conversation" && chatHistory.length <= 1 && (
+              <div className="empty-state">
+                <div className="empty-state-icon">
+                  <Icon name="forum" size={40} filled />
+                </div>
+                <h2 className="empty-state-title">Conversation mode</h2>
+                <p className="empty-state-sub" style={{ marginBottom: "1.5rem" }}>
+                  Ask questions about sustainability and renewable energy in this mode.
+                </p>
+                <div className="topic-cards-row">
+                  {TOPIC_CARDS.map((item) => (
+                    <button type="button" key={item.label} className="topic-card" style={{ "--card-accent": item.accent }} onClick={() => sendMessage(item.label)}>
+                      <img src={item.img} alt={item.label} className="topic-card-img" />
+                      <span className="topic-card-label">{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
            <MessageList
               activeId={activeId}
-              chatHistory={!topic && chatHistory.length <= 1 ? [] : chatHistory}
+              chatHistory={chatHistory.length <= 1 && ((mode === "learn" && !topic) || mode === "conversation") ? [] : chatHistory}
               isLoading={isLoading}
               awaitingHintChoice={awaitingHintChoice}
-              currentQ={currentQ}
+              currentQ={mode === "conversation" ? null : currentQ}
               onHintChoice={sendMessage}
               onAnswerChoice={sendMessage}
             />
@@ -776,7 +837,13 @@ export default function App() {
                     sendMessage();
                   }
                 }}
-                placeholder={topic ? "Type your reply…" : "Try Solar, Wind, Hydro, or Geothermal…"}
+                placeholder={
+                  mode === "conversation"
+                    ? "Ask anything..."
+                    : topic
+                    ? "Type your reply..."
+                    : "Try Solar, Wind, Hydro, or Geothermal..."
+                }
                 className="composer-input"
                 disabled={isLoading}
               />
