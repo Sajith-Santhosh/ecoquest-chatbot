@@ -106,6 +106,23 @@ def _normalize_answer(text: str) -> str:
 
 def _is_sustainability_query(user_text: str) -> bool:
     text = (user_text or "").lower()
+    
+    # Allow greetings and bot identity/purpose queries
+    identity_patterns = [
+        r"\bwho are you\b",
+        r"\bwhat is your name\b",
+        r"\bwhat are you\b",
+        r"\bhow are you\b",
+        r"\bwhat do you do\b",
+        r"\bwho created you\b",
+        r"\babout you\b",
+        r"\bhi\b",
+        r"\bhello\b",
+        r"\bhey\b",
+    ]
+    if any(re.search(pat, text) for pat in identity_patterns):
+        return True
+
     patterns = [
         r"\bsustainab",
         r"\brenewable",
@@ -318,3 +335,42 @@ def generate_conversation_reply(user_text: str) -> str:
         return "I could not generate a response right now. Please try again."
     except Exception:
         return "I could not generate a response right now. Please try again."
+
+
+def check_user_question(lesson_content: str, user_message: str) -> dict:
+    """
+    Analyzes whether the user's message is a question, and if so,
+    whether it is related to the lesson content.
+    If related, generates a 2-line answer.
+    """
+    prompt = f"""You are an EcoQuest analyzer.
+Analyze the user's message in the context of the following lesson content:
+Lesson Content: "{lesson_content}"
+User Message: "{user_message}"
+
+Determine:
+1. Is the user's message a question? (e.g. they are asking for information, help, details, or an explanation).
+   CRITICAL: If the user is just answering the quiz (e.g., "A", "B", "True", "False", or matching phrases from the options), or just typing a single word/phrase as a guess, set "is_question" to false.
+2. If it is a question, is it related to the lesson content?
+3. If it is a related question, provide a clear, helpful answer in exactly 2 lines (under 50 words).
+
+Respond ONLY with a JSON object:
+{{
+  "is_question": true | false,
+  "is_related": true | false,
+  "answer": "string or null"
+}}"""
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            max_tokens=150,
+            temperature=0.1,
+            response_format={"type": "json_object"},
+            messages=[
+                {"role": "system", "content": "You are a precise analyzer. Respond only with valid JSON."},
+                {"role": "user", "content": prompt}
+            ]
+        )
+        return json.loads(response.choices[0].message.content.strip())
+    except Exception:
+        return {"is_question": False, "is_related": False, "answer": None}

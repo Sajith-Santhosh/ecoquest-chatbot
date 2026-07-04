@@ -403,6 +403,10 @@ html:not(.dark) body {
   backdrop-filter: blur(4px);
 }
 
+.app-shell.sidebar-closed .chat-header {
+  padding-left: 3.75rem;
+}
+
 .chat-header-left {
   display: flex;
   align-items: center;
@@ -1123,4 +1127,30 @@ html:not(.dark) body {
 }
 .message-bubble .answer-choice-actions {
   margin-top: 0.75rem;
+}
+.quick-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  width: 100%;
+}
+
+.quick-action-btn {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.3rem 0;
+  cursor: pointer;
+  text-align: center;
+  transition: background 150ms, color 150ms, border-color 150ms;
+}
+
+.quick-action-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
 }

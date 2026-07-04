@@ -74,6 +74,10 @@ class HintRequest(BaseModel):
 class ConversationRequest(BaseModel):
     user_text: str
 
+class CheckQuestionRequest(BaseModel):
+    lesson_content: str
+    user_message: str
+
 # --- Helper Function ---
 def load_knowledge_base(topic: str):
     """Loads the specific JSON knowledge base based on the chosen topic."""
@@ -164,3 +168,9 @@ def api_generate_hint(req: HintRequest):
 def api_conversation(req: ConversationRequest):
     from utils.llm import generate_conversation_reply
     return {"reply": generate_conversation_reply(req.user_text), "success": True}
+
+@app.post("/api/check-question")
+def api_check_question(req: CheckQuestionRequest):
+    """Checks if the user's message is a question, and if it is related to the lesson."""
+    from utils.llm import check_user_question
+    return check_user_question(req.lesson_content, req.user_message)
