@@ -100,6 +100,7 @@ export function useSessionManager() {
   };
 
   const switchMode = async (nextMode) => {
+    if (!topic) return;
     if (nextMode === mode) return;
 
     if (nextMode === "learn" && mode === "conversation" && topic) {

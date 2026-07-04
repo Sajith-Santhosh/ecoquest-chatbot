@@ -38,23 +38,25 @@ export function ChatHeader({
       </div>
 
       <div className="chat-header-center">
-        <div className="mode-switch">
-          <button
-            type="button"
-            className={`mode-switch-btn${mode === "learn" ? " active" : ""}`}
-            onClick={() => onSwitchMode("learn")}
-          >
-            Learn
-          </button>
-          <button
-            type="button"
-            className={`mode-switch-btn${mode === "conversation" ? " active" : ""}`}
-            onClick={() => onSwitchMode("conversation")}
-          >
-            Conversation
-          </button>
-        </div>
-        {mode === "learn" && (
+        {topic && (
+          <div className="mode-switch">
+            <button
+              type="button"
+              className={`mode-switch-btn${mode === "learn" ? " active" : ""}`}
+              onClick={() => onSwitchMode("learn")}
+            >
+              Learn
+            </button>
+            <button
+              type="button"
+              className={`mode-switch-btn${mode === "conversation" ? " active" : ""}`}
+              onClick={() => onSwitchMode("conversation")}
+            >
+              Conversation
+            </button>
+          </div>
+        )}
+        {mode === "learn" && topic && (
           <div className="header-stars-badge">
             <Icon name="grade" size={18} className="star-icon-global" filled />
             <span className="star-count-text">
