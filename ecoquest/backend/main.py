@@ -71,6 +71,9 @@ class HintRequest(BaseModel):
     lesson_index: int = 0
     user_text: str
 
+class ConversationRequest(BaseModel):
+    user_text: str
+
 # --- Helper Function ---
 def load_knowledge_base(topic: str):
     """Loads the specific JSON knowledge base based on the chosen topic."""
@@ -156,3 +159,8 @@ def api_generate_hint(req: HintRequest):
         raise HTTPException(status_code=400, detail="Topic completed or invalid index position.")
 
     return {"hint": generate_hint_response(content, req.user_text), "success": True}
+
+@app.post("/api/conversation")
+def api_conversation(req: ConversationRequest):
+    from utils.llm import generate_conversation_reply
+    return {"reply": generate_conversation_reply(req.user_text), "success": True}

@@ -91,8 +91,44 @@ Respond ONLY with valid JSON. Format:
   "feedback": "text"
 }"""
 
+CONVERSATION_SYSTEM_PROMPT = """You are EcoQuest, a friendly AI assistant.
+Answer naturally and clearly in short paragraphs.
+Only answer questions that are about sustainability or renewable energy sources.
+If the user asks anything outside that scope, do not answer the question content.
+Avoid JSON formatting and return plain text only."""
+
+OUT_OF_SCOPE_REPLY = "Thank you for your question. I am currently focused on sustainability and renewable energy topics only. If you would like, I would be very happy to help with any question related to sustainability or renewable energy sources."
+HI_REPLY = "Hey there! I'm EcoQuest 🌱\n\nI make learning about renewable energy fun through interactive questions, mini challenges, and quick games.\n\nSo, what renewable energy source would you like to explore today?\n\n☀️ Solar Energy\n🌬️ Wind Energy\n💧 Hydropower\n🌋 Geothermal Energy"
+
 def _normalize_answer(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
+def _is_sustainability_query(user_text: str) -> bool:
+    text = (user_text or "").lower()
+    patterns = [
+        r"\bsustainab",
+        r"\brenewable",
+        r"\bclean energy\b",
+        r"\bgreen energy\b",
+        r"\bsolar\b",
+        r"\bwind\b",
+        r"\bhydro\b",
+        r"\bhydropower\b",
+        r"\bgeothermal\b",
+        r"\bbiomass\b",
+        r"\bbiofuel\b",
+        r"\benergy efficiency\b",
+        r"\bcarbon\b",
+        r"\bco2\b",
+        r"\bemission",
+        r"\bdecarbon",
+        r"\bclimate change\b",
+        r"\bnet zero\b",
+        r"\bgreenhouse gas\b",
+        r"\brenewable source",
+    ]
+    return any(re.search(pattern, text) for pattern in patterns)
 
 
 def _is_valid_question_payload(data: dict) -> bool:
@@ -259,3 +295,26 @@ def generate_hint_response(content: str, user_text: str) -> str:
 
     except Exception:
         return "I couldn't generate a hint right now."
+
+
+def generate_conversation_reply(user_text: str) -> str:
+    if (user_text or "").strip().lower() == "hi":
+        return HI_REPLY
+    if not _is_sustainability_query(user_text):
+        return OUT_OF_SCOPE_REPLY
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            max_tokens=350,
+            temperature=0.7,
+            messages=[
+                {"role": "system", "content": CONVERSATION_SYSTEM_PROMPT},
+                {"role": "user", "content": user_text}
+            ]
+        )
+        result = response.choices[0].message.content.strip()
+        if isinstance(result, str) and result:
+            return result
+        return "I could not generate a response right now. Please try again."
+    except Exception:
+        return "I could not generate a response right now. Please try again."

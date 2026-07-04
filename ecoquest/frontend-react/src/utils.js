@@ -92,6 +92,7 @@ export function freshSession() {
   return {
     id: uuid(),
     title: "New chat",
+    mode: "learn",
     topic: null,
     currentQ: null,
     moduleIndex: 0,
@@ -109,13 +110,20 @@ export function loadSessions() {
     const raw = localStorage.getItem(SESSIONS_KEY);
     if (!raw) return [freshSession()];
     const parsed = JSON.parse(raw);
-    return parsed.length ? parsed : [freshSession()];
+    if (!parsed.length) return [freshSession()];
+    return parsed.map((session) => ({
+      ...session,
+      mode: session.mode === "conversation" ? "conversation" : "learn",
+    }));
   } catch {
     return [freshSession()];
   }
 }
 
 export function deriveTitle(session) {
+  if (session.mode === "conversation") {
+    return "Conversation";
+  }
   if (session.topic) {
     const label = session.topic.charAt(0).toUpperCase() + session.topic.slice(1);
     return `${label} · Module ${session.moduleIndex + 1}`;
@@ -127,6 +135,9 @@ export function deriveTitle(session) {
 }
 
 export function getSessionIcon(session) {
+  if (session.mode === "conversation") {
+    return "forum";
+  }
   if (session.topic && TOPIC_ICON_NAMES[session.topic])
     return TOPIC_ICON_NAMES[session.topic];
   return "chat_bubble_outline";
