@@ -43,7 +43,7 @@ export function ChatComposer({
           </button>
         </div>
         <p className="composer-hint">
-          <Icon name="keyboard_return" size={14} /> Enter to send · Shift+Enter for new line · Progress saves automatically
+          <Icon name="keyboard_return" size={14} /> Enter to send · Shift+Enter for new line · Progress saves automatically. AI is not always right.
         </p>
       </div>
     </footer>
